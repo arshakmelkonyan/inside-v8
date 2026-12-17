@@ -1,0 +1,114 @@
+// Keep the editor accessible as a standalone screen with browser back/forward.
+function routeStudio(){
+  const active=location.hash==='#chapter8';
+  const wasActive=document.body.classList.contains('coding');
+  document.body.classList.toggle('coding',active);
+  if(active){
+    window.scrollTo({top:0,behavior:'instant'});
+    $('#location').textContent='08 / Playground';
+    document.querySelectorAll('#rail a').forEach((a,i)=>i===7?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  }else if(wasActive){
+    const target=document.getElementById(location.hash.slice(1))||$('#cover');
+    target.scrollIntoView({behavior:'instant'});
+    sync();
+  }
+}
+addEventListener('hashchange',routeStudio);
+routeStudio();
+
+const presets=[
+  'return [255 - r, 255 - g, 255 - b];',
+  'const light = r * .299 + g * .587 + b * .114;\n  return [light, light, light];',
+  'const heat = (r + g + b) / 3;\n  return [heat * 2, heat / 2, 255 - heat];',
+  'if (y % 24 < 12) return [b, r, g];\n  return [255 - b, g, r];'
+];
+const screenContext=$('#screen').getContext('2d');
+let processed=null, before=true, step=0, running=null;
+function drawPixel(){
+  const i=Number($('#position').value),x=i%640,y=Math.floor(i/640);
+  const rgb=image=>Array.from(image.data.slice(i*4,i*4+3)).join(', ');
+  screenContext.putImageData(before?original:processed,0,0);
+  screenContext.strokeStyle='#101124';screenContext.lineWidth=4;screenContext.strokeRect(x-5,y-5,11,11);
+  screenContext.strokeStyle='white';screenContext.lineWidth=2;screenContext.strokeRect(x-5,y-5,11,11);
+  $('#stageLabel').textContent=before?'Original image':'Your result';
+  $('#compare').disabled=!processed;
+  $('#compare').textContent=before?'Show result':'Show original';
+  const notes=['Pixel ('+x+', '+y+')   ·   RGB ['+rgb(original)+']'+(processed?' → ['+rgb(processed)+']':''),
+    '1 / 3   Read input bytes at offset '+i*4+'   ·   ['+rgb(original)+']',
+    '2 / 3   Call pixel('+rgb(original)+', '+x+', '+y+')',
+    processed?'3 / 3   Write RGB ['+rgb(processed)+']   ·   Alpha stays 255':''];
+  $('#readout').textContent=notes[step];
+  $('#stepPixel').textContent=['Step through pixel','Call function','Write result','End trace'][step];
+}
+function report(message,error=false){
+  $('#log').textContent=message;
+  $('#log').classList.toggle('error',error);
+}
+function stopRun(){
+  if(running){running.terminate();running=null}
+  $('#execute').disabled=false;
+}
+function invalidate(){
+  stopRun();processed=null;before=true;step=0;
+  drawPixel();report('Ready · Run code to transform 256,000 pixels.');
+}
+function loadExample(){
+  $('#editor').value='function pixel(r, g, b, x, y) {\n  '+presets[$('#preset').selectedIndex]+'\n}';
+  invalidate();
+}
+// A disposable worker allows a runaway loop to be stopped without locking the page.
+function calculate(event){
+  const {pixels,program}=event.data;
+  let i=0;
+  try{
+    const pixel=new Function('"use strict";\n'+program+'\nreturn pixel;')();
+    if(typeof pixel!=='function')throw Error('Define a function named pixel.');
+    for(;i<pixels.length;i+=4){
+      const value=pixel(pixels[i],pixels[i+1],pixels[i+2],i/4%640,Math.floor(i/2560));
+      if(!Array.isArray(value)||value.length!==3||!value.every(Number.isFinite)){
+        throw Error('Return three finite numbers, e.g. [r, g, b].');
+      }
+      pixels[i]=value[0];pixels[i+1]=value[1];pixels[i+2]=value[2];
+    }
+    postMessage({pixels},[pixels.buffer]);
+  }catch(error){postMessage({error:String(error)+' · pixel '+i/4})}
+}
+function execute(trace=false){
+  invalidate();
+  report('Running…');
+  const url=URL.createObjectURL(new Blob(['onmessage = '+calculate.toString()],{type:'text/javascript'}));
+  try{running=new Worker(url)}catch(err){report('Worker unavailable. Open this HTML in Chrome. '+err,true);return}
+  finally{URL.revokeObjectURL(url)}
+  const worker=running;
+  $('#execute').disabled=true;
+  function finish(error,pixels){
+    if(worker!==running)return;
+    stopRun();
+    if(error){report(error,true);return}
+    processed=new ImageData(pixels,640,400);
+    before=trace;step=trace?1:0;
+    report('Ran pixel() 256,000 times. Click the image to inspect a result.');
+    drawPixel();
+  }
+  worker.onmessage=e=>finish(e.data.error,e.data.pixels);
+  worker.onerror=e=>finish(e.message||'Could not run the pixel function.');
+  setTimeout(()=>finish('Stopped after 3 seconds. Check for an endless loop.'),3000);
+  worker.postMessage({pixels:original.data,program:$('#editor').value});
+}
+$('#editor').oninput=invalidate;
+$('#editor').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();execute()}};
+$('#execute').onclick=()=>execute();
+$('#preset').onchange=()=>{loadExample();execute()};
+$('#defaults').onclick=loadExample;
+$('#compare').onclick=()=>{step=0;before=!before;drawPixel()};
+$('#position').oninput=()=>{step=0;drawPixel()};
+$('#screen').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect();
+  $('#position').value=Math.floor((e.clientY-rect.top)*400/rect.height)*640+Math.floor((e.clientX-rect.left)*640/rect.width);
+  step=0;drawPixel();
+};
+$('#stepPixel').onclick=()=>{
+  if(!processed){execute(true);return}
+  step=(step+1)%4;before=step===1||step===2;drawPixel();
+};
+loadExample();

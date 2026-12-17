@@ -1,0 +1,143 @@
+const $ = s=>document.querySelector(s);
+const range = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const clamp = x=>Math.max(0,Math.min(1,x));
+let seed=121;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+
+let frozen=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let burst=0;
+const split=$('#split');
+split.oninput=()=>{
+  burst=Number(split.value)/100;
+  $('#percent').textContent=split.value+'%';
+};
+// The background is static. The compositor moves the circuit layers.
+function motion(){
+  document.documentElement.classList.toggle('still',frozen);
+  $('#motion').textContent=frozen?'Enable motion':'Pause motion';
+
+}
+$('#motion').onclick=()=>{frozen=!frozen;motion();sync()};
+motion();
+
+// Procedural landscape, used as real RGBA input for every experiment.
+const original=new ImageData(640,400);
+for(let y=0;y<400;y++)for(let x=0;x<640;x++){
+  const u=x/640,v=y/400;
+  const water=y>269;
+  const row=water?538-y+(random()-.5)*14:y;
+  let rgb=[36+row*.52,30+row*.37,85+row*.5];
+  if(Math.hypot(x-417,row-157)<68)rgb=[147,255,226];
+  for(let k=0;k<5;k++){
+    const ridge=147+k*34+38*Math.sin(u*6+k*9)+17*Math.cos(u*19+k)+7*Math.sin(u*51+k*13)+3*Math.cos(u*116)+random()*3;
+    if(row>ridge)rgb=[105-24*k,93-20*k,181-32*k];
+  }
+  if(water && Math.abs(x-417)<random()*(y-230)*.65)rgb=[138,230,240];
+  const grain=(random()-.5)*13+(water?Math.sin(y*17)*12-18:0);
+  original.data.set([...rgb.map(c=>c+grain),255],4*(y*640+x));
+}
+function filter(image,strength,channels){
+  const copy=new ImageData(image.data.slice(),640,400);
+  for(let i=0;i<copy.data.length;i+=4)for(let j=0;j<3;j++){
+    if(channels.includes('rgb'[j])){
+      const value=copy.data[i+j];
+      copy.data[i+j]=value+(255-2*value)*strength;
+    }
+  }
+  return copy;
+}
+const negative=filter(original,1,'rgb');
+const code = `function invert(value) {
+  return 255 - value;
+}
+
+function applyNegative(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    data[i]     = invert(data[i]);
+    data[i + 1] = invert(data[i + 1]);
+    data[i + 2] = invert(data[i + 2]);
+  }
+}`;
+const accent='#ff9764',white='#fff3de',gray='#cbd2d5',violet='#a9d4f4',gold='#ffca8a';
+const text=(x,y,s,size=21,c=white,style='')=>`<text x="${x}" y="${y}" class="${style}" font-size="${size}" fill="${c}" text-anchor="middle">${s}</text>`;
+const line=(x,y,a,b,live=true)=>`<path d="M${x} ${y} L${a} ${b}" stroke="${live?accent:'#566283'}" stroke-width="2.4" fill="none"/>`;
+function arrow(x,y,a,b,color=accent){
+  const angle=Math.atan2(b-y,a-x)*180/Math.PI;
+  return `<g stroke="${color}" fill="none" stroke-width="2.5"><path d="M${x} ${y}L${a} ${b}"/><path transform="translate(${a} ${b}) rotate(${angle})" d="M-10 -6L0 0L-10 6"/></g>`;
+}
+function node(x,y,width,title,subtitle='',tint=accent){
+  const h=subtitle?78:54;
+  return `<g transform="translate(${x} ${y})"><rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="12" fill="#171c20" stroke="${tint}" stroke-opacity=".7" stroke-width="1.6"/>`+
+    text(0,subtitle?-4:7,title,22,tint,'node-title')+(subtitle?text(0,22,subtitle,18,gray):'')+'</g>';
+}
+function illustration(c,k,toggle){
+  let g='';
+  if(c===0){
+    if(k===0)return '<canvas class="photo" width="640" height="400" aria-label="Mountain landscape at sunset"></canvas>';
+    if(k===2)return '<pre>'+code.replace('<','&lt;').replaceAll('function','<b>function</b>').replace('return','<b>return</b>')+'</pre>';
+    if(k===1){
+      g=[['You click','Choose Negative'],['Chrome','Call the handler'],['V8','Run the filter'],['Canvas','Draw the result']].map(([title,detail],i)=>{
+        const y=62+i*101;
+        return node(320,y,306,title,detail,i===2?accent:violet)+(i<3?arrow(320,y+39,320,y+60):'');
+      }).join('')+line(124,62,124,365)+'<circle class="signal-dot" cx="124" cy="62" r="6"/>';
+    }else{
+      const tiles=range(24,i=>range(14,j=>`<rect rx="2" x="${58+i*22}" y="${35+j*18}" width="18" height="14" fill="rgb(${Array.from(original.data.slice((j*25*640+i*26)*4,(j*25*640+i*26)*4+3))})"/>`));
+      g='<defs><clipPath id="wipe"><rect width="0" height="300"/></clipPath></defs><g id="grid">'+tiles+'</g><use href="#grid" clip-path="url(#wipe)" style="filter:invert(1)"/><path id="scan" d="M50 32V291" stroke="white" stroke-width="3"/>'+text(320,338,'1,920 × 1,080 × 3 colors',24,gray)+text(320,393,'6,220,800 calls',38,accent,'math');
+    }
+  }
+  if(c===1){
+    const dates=['2006','2008','2017','2023'];
+    g=text(320,160,dates[k],116,accent,'node-title')+text(320,215,['Aarhus, Denmark','Chrome launches','Ignition and TurboFan','Maglev arrives'][k],32)+text(320,257,['A team starts building V8','Compile directly to machine code','Start quickly, optimize later','A faster route to optimized code'][k],21,gray);
+    g+=line(65,325,575,325,false)+'<path class="history-progress" d="M65 325h510" pathLength="1" stroke-dasharray="1"/>'+range(4,i=>`<circle cx="${65+170*i}" cy="325" r="${k===i?11:6}" fill="${i<=k?accent:gray}"/>`+text(65+170*i,375,dates[i],21,k===i?accent:gray));
+  }
+  if(c===2){
+    if(k===0){
+      g=text(320,95,'return 255 - value',36,white,'math')+['return','255','−','value'].map((s,i)=>{
+        const x=95+i*150;
+        return line([188,308,380,464][i],120,x,215)+`<g class="token">${node(x,247,135,s,'',[violet,gold,accent,white][i])}${text(x,315,['send back','number','subtract','input'][i],20,gray)}</g>`;
+      }).join('');
+    }else if(k<3){
+      g=arrow(180,283,277,220)+arrow(460,283,363,220)+arrow(320,160,320,102)
+        +node(320,67,235,k===1?'Return the result':'Return 231','',accent)
+        +node(320,190,245,k===1?'Subtract':'255 − 24','',white)
+        +node(155,331,220,'255','Largest byte',gold)+node(485,331,220,k===1?'value':'24',k===1?'Input channel':'Value of red',violet);
+    }else{
+      g=text(320,83,'Input value = 24',23,gray)+text(320,153,toggle?'return':'return 255 - value;',31,white,'math')+text(320,193,toggle?'255 - value;':'',28,gray,'math')+arrow(320,217,320,264)+node(320,320,364,toggle?'undefined':'231',toggle?'Black channel · 0':'Stored brightness · 231',toggle?gold:accent);
+    }
+  }
+  if(c===3){
+    const ops=['Load 255','Save 255','Load 24','Subtract','Return 231'];
+    const index=[0,2,3,4][k];
+    g=text(155,49,'Instructions',21,gray)+text(448,49,'Working space',21,gray);
+    g+=ops.map((s,i)=>node(160,103+i*66,212,s,'',i===index?accent:gray)).join('');
+    g+=`<circle id="instruction" cx="35" cy="${103+index*66}" r="7" fill="${accent}"/>`;
+    g+=text(454,117,'Accumulator',22,violet)+text(454,197,[255,24,231,231][k],76,accent,'math')+
+      text(454,241,['Start with white','Read the red channel','255 − 24 = 231','Send 231 back'][k],21,white)+
+      node(454,333,268,k?'Saved number · 255':'No saved number','Input · 24',gold);
+  }
+  if(c===4){
+    g=text(155,49,'Active calls',23,gray)+text(477,49,'Image memory',23,gray);
+    g+=node(154,353,218,'Editor','',white);
+    if(k<3)g+=node(154,273,218,'applyNegative','',violet);
+    if(!k)g+='<g class="stackframe">'+node(154,193,218,'invert(24)','',accent)+'</g>';
+    g+=arrow(263,k<3?273:353,365,115)+node(480,115,224,'Data view','All pixels',violet);
+    if(k>=2)g+=arrow(263,353,366,228)+node(480,228,224,'Preview','One pixel',gold)+arrow(480,268,480,314);
+    g+=k<2?arrow(480,155,480,314):'<path d="M592 115H614V357H596" stroke="#a9d4f4" stroke-width="2" fill="none"/>'+arrow(610,357,593,357,violet);
+    g+=node(480,357,224,'ArrayBuffer','Actual bytes',accent);
+  }
+  if(c===5){
+    g=range(14,i=>`<rect rx="5" x="${49+i*39}" y="50" width="30" height="37" fill="${toggle&&i===13?gold:accent}" opacity="${.44+i*.04}"/>`)+text(320,126,toggle?'13 numbers, then one string':'14 calls with numbers',21,gray);
+    g+=node(320,185,332,toggle?'invert("24")':'invert(24)','',toggle?gold:violet)+arrow(320,213,320,238)+node(320,280,436,['Record input types','Put the math in the loop','Is this a number?',toggle?'No · convert text to 24':'Yes · use the shortcut'][k],['V8 sees a pattern','Skip a separate call','Check before subtracting',toggle?'Use a more general path':'The input is a number'][k],toggle?gold:accent)+text(320,388,'255 − 24 = 231',32,white,'math');
+  }
+  if(c===6){
+    const live=k<2||(k===2&&!toggle);
+    g=node(130,72,218,'Root','Live program',white)+arrow(130,112,130,159)+node(130,201,218,'History','Saved previews',violet);
+    if(live)g+=arrow(240,201,365,110)+arrow(480,150,480,250);
+    if(k<3)g+=`<g opacity="${live?1:.5}">`+node(480,110,226,'Preview','One pixel',gold)+node(480,292,226,'Buffer','Entire image',accent)+'</g>';
+    if(k<2)g+='<circle class="signal-dot" cx="130" cy="130" r="6"/>';
+    if(k===1)g+=arrow(102,287,160,287,gray)+arrow(160,313,102,313,gray)+node(70,300,60,'A','',gray)+node(193,300,60,'B','',gray);
+    if(k===3)g+=range(36,i=>`<rect class="cell" rx="4" x="${278+i%9*34}" y="${95+Math.floor(i/9)*46}" width="27" height="38" fill="${violet}" stroke="#526383"/>`);
+    g+=text(320,393,k===1?'A and B are isolated':live?'Still reachable':k===2?'Ready for collection':'Storage can be reused',24,accent);
+  }
+  return '<svg viewBox="0 0 640 430" aria-hidden="true">'+g+'</svg>';
+}
