@@ -1,8 +1,6 @@
 const $ = s=>document.querySelector(s);
 const range = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const clamp = x=>Math.max(0,Math.min(1,x));
-let seed=121;
-function random(){seed=seed*16807%2147483647;return seed/2147483647}
 
 let frozen=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let burst=0;
@@ -17,32 +15,54 @@ function motion(){
   $('#motion').textContent=frozen?'Enable motion':'Pause motion';
 
 }
-$('#motion').onclick=()=>{frozen=!frozen;motion();sync()};
+$('#motion').onclick=()=>{frozen=!frozen;motion()};
 motion();
 
 // Procedural landscape, used as real RGBA input for every experiment.
-const original=new ImageData(640,400);
-for(let y=0;y<400;y++)for(let x=0;x<640;x++){
-  const u=x/640,v=y/400;
-  const water=y>269;
-  const row=water?538-y+(random()-.5)*14:y;
-  let rgb=[36+row*.52,30+row*.37,85+row*.5];
-  if(Math.hypot(x-417,row-157)<68)rgb=[147,255,226];
-  for(let k=0;k<5;k++){
-    const ridge=147+k*34+38*Math.sin(u*6+k*9)+17*Math.cos(u*19+k)+7*Math.sin(u*51+k*13)+3*Math.cos(u*116)+random()*3;
-    if(row>ridge)rgb=[105-24*k,93-20*k,181-32*k];
+function landscape(){
+  const image=new ImageData(640,400),pixels=image.data;
+  let seed=121;
+  function random(){
+    // Fold the high bits modulo 2^31 - 1, preserving the original pixel sequence.
+    const product=seed*16807;
+    seed=(product&2147483647)+Math.floor(product/2147483648);
+    if(seed>=2147483647)seed-=2147483647;
+    return seed/2147483647;
   }
-  if(water && Math.abs(x-417)<random()*(y-230)*.65)rgb=[138,230,240];
-  const grain=(random()-.5)*13+(water?Math.sin(y*17)*12-18:0);
-  original.data.set([...rgb.map(c=>c+grain),255],4*(y*640+x));
-}
-function filter(image,strength,channels){
-  const copy=new ImageData(image.data.slice(),640,400);
-  for(let i=0;i<copy.data.length;i+=4)for(let j=0;j<3;j++){
-    if(channels.includes('rgb'[j])){
-      const value=copy.data[i+j];
-      copy.data[i+j]=value+(255-2*value)*strength;
+  // Each ridge has one height per column. Compute it once for all 400 rows.
+  const heights=new Float64Array(640*5);
+  for(let x=0;x<640;x++){
+    const u=x/640;
+    for(let k=0;k<5;k++)heights[5*x+k]=147+k*34+38*Math.sin(u*6+k*9)+17*Math.cos(u*19+k)+7*Math.sin(u*51+k*13)+3*Math.cos(u*116);
+  }
+  for(let y=0,i=0;y<400;y++){
+    const water=y>269,reflection=water?Math.sin(y*17)*12-18:0;
+    for(let x=0;x<640;x++){
+      const row=water?538-y+(random()-.5)*14:y;
+      let r=36+row*.52,g=30+row*.37,b=85+row*.5;
+      if((x-417)**2+(row-157)**2<68**2){r=147;g=255;b=226}
+      for(let k=0;k<5;k++){
+        if(row>heights[5*x+k]+random()*3){r=105-24*k;g=93-20*k;b=181-32*k}
+      }
+      if(water && Math.abs(x-417)<random()*(y-230)*.65){r=138;g=230;b=240}
+      const grain=(random()-.5)*13+reflection;
+      pixels[i++]=r+grain;
+      pixels[i++]=g+grain;
+      pixels[i++]=b+grain;
+      pixels[i++]=255;
     }
+  }
+  return image;
+}
+const original=landscape();
+function filter(image,strength,channels){
+  const copy=new ImageData(image.data.slice(),640,400),pixels=copy.data;
+  if(!strength)return copy;
+  const red=channels.includes('r'),green=channels.includes('g'),blue=channels.includes('b');
+  for(let i=0;i<pixels.length;i+=4){
+    if(red)pixels[i]+=(255-2*pixels[i])*strength;
+    if(green)pixels[i+1]+=(255-2*pixels[i+1])*strength;
+    if(blue)pixels[i+2]+=(255-2*pixels[i+2])*strength;
   }
   return copy;
 }
@@ -58,7 +78,7 @@ function applyNegative(data) {
     data[i + 2] = invert(data[i + 2]);
   }
 }`;
-const accent='#ff9764',white='#fff3de',gray='#cbd2d5',violet='#a9d4f4',gold='#ffca8a';
+const accent='var(--diagram-accent)',white='var(--paper)',gray='var(--muted)',violet='var(--ice)',gold='var(--gold)';
 const text=(x,y,s,size=21,c=white,style='')=>`<text x="${x}" y="${y}" class="${style}" font-size="${size}" fill="${c}" text-anchor="middle">${s}</text>`;
 const line=(x,y,a,b,live=true)=>`<path d="M${x} ${y} L${a} ${b}" stroke="${live?accent:'#566283'}" stroke-width="2.4" fill="none"/>`;
 function arrow(x,y,a,b,color=accent){
@@ -67,7 +87,7 @@ function arrow(x,y,a,b,color=accent){
 }
 function node(x,y,width,title,subtitle='',tint=accent){
   const h=subtitle?78:54;
-  return `<g transform="translate(${x} ${y})"><rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="12" fill="#171c20" stroke="${tint}" stroke-opacity=".7" stroke-width="1.6"/>`+
+  return `<g transform="translate(${x} ${y})"><rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="12" fill="var(--node)" stroke="${tint}" stroke-opacity=".7" stroke-width="1.6"/>`+
     text(0,subtitle?-4:7,title,22,tint,'node-title')+(subtitle?text(0,22,subtitle,18,gray):'')+'</g>';
 }
 function illustration(c,k,toggle){
@@ -110,7 +130,7 @@ function illustration(c,k,toggle){
     const index=[0,2,3,4][k];
     g=text(155,49,'Instructions',21,gray)+text(448,49,'Working space',21,gray);
     g+=ops.map((s,i)=>node(160,103+i*66,212,s,'',i===index?accent:gray)).join('');
-    g+=`<circle id="instruction" cx="35" cy="${103+index*66}" r="7" fill="${accent}"/>`;
+    g+=`<circle class="instruction" cx="35" cy="${103+index*66}" r="7" fill="${accent}"/>`;
     g+=text(454,117,'Accumulator',22,violet)+text(454,197,[255,24,231,231][k],76,accent,'math')+
       text(454,241,['Start with white','Read the red channel','255 − 24 = 231','Send 231 back'][k],21,white)+
       node(454,333,268,k?'Saved number · 255':'No saved number','Input · 24',gold);
@@ -122,7 +142,7 @@ function illustration(c,k,toggle){
     if(!k)g+='<g class="stackframe">'+node(154,193,218,'invert(24)','',accent)+'</g>';
     g+=arrow(263,k<3?273:353,365,115)+node(480,115,224,'Data view','All pixels',violet);
     if(k>=2)g+=arrow(263,353,366,228)+node(480,228,224,'Preview','One pixel',gold)+arrow(480,268,480,314);
-    g+=k<2?arrow(480,155,480,314):'<path d="M592 115H614V357H596" stroke="#a9d4f4" stroke-width="2" fill="none"/>'+arrow(610,357,593,357,violet);
+    g+=k<2?arrow(480,155,480,314):'<path d="M592 115H614V357H596" stroke="var(--ice)" stroke-width="2" fill="none"/>'+arrow(610,357,593,357,violet);
     g+=node(480,357,224,'ArrayBuffer','Actual bytes',accent);
   }
   if(c===5){

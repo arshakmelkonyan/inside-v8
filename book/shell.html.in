@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Inside V8 — A JavaScript story</title>
+<title>Inside V8 — A JavaScript story · Version 2</title>
+<meta name="theme-color" content="#101112">
+<script>try{if(localStorage.getItem('insideV8Theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:#0c0d19;color:#f6f6ff;font:18px/1.6 Arial,sans-serif;min-width:1024px;--fire:#78f4d2;--line:#353653;--mono:'Courier New',monospace}
+body{margin:0;background:#0c0d19;color:#f6f6ff;font:18px/1.6 Arial,sans-serif;--fire:#78f4d2;--line:#353653;--mono:'Courier New',monospace}
 button,a,input,select{font:inherit;color:inherit;accent-color:var(--fire)}button,a{cursor:pointer;text-decoration:none}button,select{background:#15162a;border:1px solid #585550;padding:10px 19px;border-radius:4px;font-size:15px}button:hover,a:hover{color:var(--fire)}:focus-visible{outline:3px solid #ffa575;outline-offset:5px}
 header,.row,footer{display:flex;align-items:center;justify-content:space-between}
 header{position:fixed;inset:0 0 auto;z-index:9;height:74px;padding:0 5vw;background:#0c0d19;border-bottom:1px solid #ffffff1c}
@@ -72,9 +74,7 @@ h1{font-size:clamp(84px,8.8vw,170px)}
 #rail a{position:relative;display:flex;align-items:center;justify-content:flex-end;width:42px;height:30px;padding-right:5px}
 #rail a:after{content:"";height:2px;width:16px;border-radius:2px;background:#898ba8;transition:width .18s,background .18s}
 #rail a[aria-current]:after,#rail a:hover:after,#rail a:focus-visible:after{width:32px;background:var(--fire);box-shadow:0 0 10px #78f4d25c}
-#rail span{position:absolute;right:100%;white-space:nowrap;background:#17192e;color:#f7f6ff;border:1px solid #414566;border-radius:6px;padding:6px 12px;font:15px/1.5 Arial;opacity:0;visibility:hidden;transform:translateX(5px);transition:opacity .15s,transform .15s}
 #rail b{font:14px var(--mono);margin-right:10px}
-#rail a:hover span,#rail a:focus-visible span{opacity:1;visibility:visible;transform:none}
 .lights{position:absolute;inset:0;container-type:inline-size;transform:translateZ(1.5px);pointer-events:none}
 .lights div{position:absolute;inset:0}
 .lights span{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 4px 2px currentColor,0 0 12px 5px currentColor;animation:signal 2.2s linear infinite}
@@ -204,7 +204,6 @@ body.coding main{padding-top:56px}
 #rail a[aria-current]:before{content:"";position:absolute;right:3px;background:var(--fire);width:4px;height:4px;border-radius:50%}
 #rail a:is(:hover,:focus-visible):after{width:34px;background:#c8c4ff}
 #rail a:has(+ a:hover):after,#rail a:hover + a:after{width:22px;background:#b2b5e2}
-#rail span{padding:9px 15px;background:#1b1f3a;border-color:#52597f;box-shadow:0 6px 20px #06091866}
 #chapters .title{height:165svh}
 #chapters article,#chapters article:last-child{min-height:116svh;padding:0;justify-content:flex-start}
 .reading{position:sticky;top:56px;min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:center;padding:5vh 0}
@@ -234,14 +233,39 @@ figure .row button:first-child{color:#a1ffed}
 #study pre{font-size:clamp(15px,1.25vw,23px)}
 body:has(#study[open]){overflow:hidden}
 @media(max-height:760px){#cover{padding-bottom:60px;min-height:580px}#contents{height:64px}#cover .scatter{bottom:76px}figure button{font-size:14px;padding:8px 11px}figcaption{padding:10px 0}}
-/* tutor styles */</style>
-<header><a class="logo" href="#cover"><i></i> INSIDE / V8</a><small id="location">Introduction</small><div><select id="level" aria-label="Reading level"><option>Beginner</option><option>Deep Dive</option></select><button id="lookup">Glossary</button><a id="launch" href="#chapter8">Playground</a><button id="motion">Pause motion</button><button id="menu">Chapters</button></div><div id="meter"></div></header>
-<dialog><div class="row"><small>Inside V8 / Contents</small><button id="close">Close</button></div><nav></nav></dialog>
-<dialog id="study" aria-labelledby="study-title"><div class="row"><h3 id="study-title"></h3><button id="dismiss">Close</button></div><div class="detailView"><div><div class="art"></div><figcaption></figcaption></div><div id="notes"></div></div></dialog>
-<!-- tutor panel --><div id="stage" aria-hidden="true"><div id="rotor"></div></div><main><section id="cover">
-<div class="intro"><div class="eyebrow">JavaScript in motion &nbsp; / &nbsp; 08 chapters</div><h1>Inside the<br><em>V8 engine.</em></h1>
-<p>V8 is the engine that runs JavaScript in Chrome and Node.js. Follow one line of code from the screen to the processor.</p>
-<a class="primary" href="#chapter1">Start reading &nbsp; ↓</a><a class="secondary" href="#architecture">Engine map ↗</a></div>
+</style>
+<body>
+<header>
+  <a class="logo" href="#cover" aria-label="Inside V8 home"><i></i>INSIDE / V8</a>
+  <small id="location">Introduction</small>
+  <div class="toolsTop">
+    <button id="options" aria-expanded="false" aria-controls="preferences" aria-label="Reading tools">Aa</button>
+    <div id="preferences">
+      <label><span>Reading level</span><select id="level" aria-label="Reading level"><option>Beginner</option><option>Deep Dive</option></select></label>
+      <button id="lookup">Glossary</button><a id="launch" href="#chapter8">Playground</a>
+      <button id="motion">Pause motion</button>
+    </div>
+    <button id="theme" aria-label="Switch to light mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.1A9 9 0 0 1 9.9 3.4a9 9 0 1 0 10.7 10.7Z"/></svg>
+    </button>
+    <button id="menu" aria-haspopup="dialog" aria-controls="directory" aria-expanded="false">Chapters<span aria-hidden="true"></span></button>
+  </div>
+  <div id="meter"></div>
+</header>
+<dialog id="directory" aria-labelledby="directory-title">
+  <svg id="morph" aria-hidden="true"><path/></svg>
+  <div id="directoryPanel">
+    <div class="row"><h2 id="directory-title">Chapters</h2><button id="close" aria-label="Close chapters" autofocus>×</button></div>
+    <nav aria-label="Chapters"></nav>
+    <div class="menuFoot"><a href="#cover">↑ &nbsp; Introduction</a><a href="#architecture">Engine map ↗</a></div>
+  </div>
+</dialog>
+<dialog id="study" aria-labelledby="study-title"><div class="row"><h3 id="study-title"></h3><button id="zoomDiagram" aria-pressed="false">Zoom</button><button id="dismiss">Close</button></div><div class="detailView"><div><div class="art"></div><figcaption></figcaption></div><div id="notes"></div></div></dialog>
+<div id="stage" aria-hidden="true"><div id="rotor"></div></div><main><section id="cover">
+<div class="intro"><div class="eyebrow">JavaScript in motion &nbsp; / &nbsp; 8 chapters</div><h1>Inside the<br><em>V8 engine.</em></h1>
+<div id="chipSlot" aria-hidden="true"></div><p>V8 runs JavaScript in Chrome and Node.js. Follow one line of code from the page to the processor.</p>
+<div class="coverActions"><a class="primary" href="#chapter1">Start reading &nbsp; ↓</a><a class="secondary" href="#architecture">Engine map ↗</a></div></div>
 <div class="specimen">FIG. 01 &nbsp; / &nbsp; V8 &nbsp; · &nbsp; EXPLODED VIEW</div><div class="scatter"><label for="split">Separate the layers <output id="percent">0%</output></label><input id="split" type="range" min="0" max="100" value="0"></div><div id="contents" role="navigation" aria-label="All eight chapters"></div></section>
 <div id="rail" role="navigation" aria-label="Jump to a chapter"></div>
 <div id="chapters"></div>
@@ -264,8 +288,8 @@ body:has(#study[open]){overflow:hidden}
 <label>Channels <select id="channels"><option value="rgb">All colors</option><option value="r">Red only</option><option value="g">Green only</option><option value="b">Blue only</option></select></label>
 <button class="primary" id="apply">Apply to image</button><button id="undo">Undo</button><button id="reset">Original</button>
 <output id="report" aria-live="polite"></output></div>
-<div><pre id="operation"></pre></div><div><h3>Can you undo it?</h3><p>Apply a full negative twice. The second pass restores the original bytes. Now try 50% on all channels. Every value lands at 127.5 and rounds to 128. The contrast has vanished.</p><p>Once different values become the same byte, the filter cannot recover them. Undo works because the editor kept a separate copy. The history below counts only those saved pixel bytes.</p><button id="clear">Release undo history</button><output id="memory"></output></div></div></section></main>
+<div><pre id="operation"></pre></div><div><h3>Can you undo it?</h3><p>Apply a full negative twice. The second pass restores the original bytes. Now try 50% on all channels. Every value lands at 127.5 and rounds to 128. The contrast has vanished.</p><p>Once different values become the same byte, the filter cannot recover them. Undo works because the editor kept a separate copy. The history below counts only those saved pixel bytes.</p><button id="clear">Release undo history</button><output id="historySize"></output></div></div></section></main>
 <footer><a href="#cover">Back to the beginning</a><small>Inside V8 / Independent educational model</small><a href="https://v8.dev/docs" target="_blank" rel="noopener">V8 documentation</a></footer>
 <script>
 /* scripts */
-</script></html>
+</script></body></html>

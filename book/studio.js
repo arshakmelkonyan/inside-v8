@@ -3,6 +3,7 @@ function routeStudio(){
   const active=location.hash==='#chapter8';
   const wasActive=document.body.classList.contains('coding');
   document.body.classList.toggle('coding',active);
+  if(active)$('#rail').classList.add('readingNow');
   if(active){
     window.scrollTo({top:0,behavior:'instant'});
     $('#location').textContent='08 / Playground';
@@ -10,7 +11,14 @@ function routeStudio(){
   }else if(wasActive){
     const target=document.getElementById(location.hash.slice(1))||$('#cover');
     target.scrollIntoView({behavior:'instant'});
-    sync();
+    schedule();
+  }
+  // The playground is a separate screen, so it has no scroll distance to animate.
+  if(active!==wasActive && !frozen){
+    const screen=active?$('#studio'):document.getElementById(location.hash.slice(1))||$('#cover');
+    const start=screen.querySelector('.frame,.workspace,h1,.sheet')||screen;
+    start.animate([{opacity:.28,transform:'translateY('+(active?28:-28)+'px)'},{opacity:1,transform:'none'}],
+      {duration:370,easing:'cubic-bezier(.18,.68,.23,1)'});
   }
 }
 addEventListener('hashchange',routeStudio);
@@ -89,6 +97,13 @@ function execute(trace=false){
     before=trace;step=trace?1:0;
     report('Ran pixel() 256,000 times. Click the image to inspect a result.');
     drawPixel();
+    if(narrow.matches && document.body.classList.contains('coding')){
+      const actions=$('#studio .tools');
+      const bottom=$('#screen').getBoundingClientRect().bottom;
+      if(bottom>innerHeight-54 && actions.getBoundingClientRect().bottom>0){
+        actions.scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
+      }
+    }
   }
   worker.onmessage=e=>finish(e.data.error,e.data.pixels);
   worker.onerror=e=>finish(e.message||'Could not run the pixel function.');

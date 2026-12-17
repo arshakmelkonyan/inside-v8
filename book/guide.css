@@ -2,8 +2,8 @@
 body{--fire:#ff8856;--line:#3c4041;--ice:#a9d4f4;--paper:#fff4df;--wash:#191b1d;color:var(--paper);background:#101112}
 header{background:#101112fa;padding:0 4.8vw;font-size:16px}
 header>div:not(#meter){display:flex;align-items:center;gap:clamp(14px,1.65vw,36px)}
-header button,header #askV8,header #launch,header #level{margin:0;padding:5px 0;border:0;background:transparent;border-radius:0;font-size:15px;font-weight:400}
-header #askV8{color:var(--fire);border-bottom:1px solid}
+header button,header #launch,header #level{margin:0;padding:5px 0;border:0;background:transparent;border-radius:0;font-size:15px;font-weight:400}
+
 header #launch{color:var(--paper)}
 header #level{color:var(--ice);cursor:pointer}option{background:#17191b}
 #location{font-size:12px;color:#c8c4bb}
