@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Inside V8 — A JavaScript story · Version 2</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Inside V8 — A JavaScript story · Version 4</title>
 <meta name="theme-color" content="#101112">
 <script>try{if(localStorage.getItem('insideV8Theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:#0c0d19;color:#f6f6ff;font:18px/1.6 Arial,sans-serif;--fire:#78f4d2;--line:#353653;--mono:'Courier New',monospace}
+body{margin:0;background:#0c0d19;color:#f6f6ff;font:18px/1.6 var(--sans);--fire:#78f4d2;--line:#353653;--mono:'Courier New',monospace}
 button,a,input,select{font:inherit;color:inherit;accent-color:var(--fire)}button,a{cursor:pointer;text-decoration:none}button,select{background:#15162a;border:1px solid #585550;padding:10px 19px;border-radius:4px;font-size:15px}button:hover,a:hover{color:var(--fire)}:focus-visible{outline:3px solid #ffa575;outline-offset:5px}
 header,.row,footer{display:flex;align-items:center;justify-content:space-between}
 header{position:fixed;inset:0 0 auto;z-index:9;height:74px;padding:0 5vw;background:#0c0d19;border-bottom:1px solid #ffffff1c}
@@ -23,7 +23,7 @@ small,.eyebrow,figcaption,.tag{font:14px/1.5 var(--mono);letter-spacing:.075em;t
 h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.055em;line-height:.98;margin:.32em 0}
 h1{font-size:clamp(80px,7.6vw,165px)}
 .intro p{max-width:37ch;color:#c3c5df;font-size:clamp(18px,1.4vw,24px);margin:1.6em 0}
-.primary{background:var(--fire);color:#120f0c;padding:15px 26px;display:inline-block;border:0;font:bold 16px/1.45 Arial;border-radius:3px;pointer-events:auto}
+.primary{background:var(--fire);color:#120f0c;padding:15px 26px;display:inline-block;border:0;font:bold 16px/1.45 var(--sans);border-radius:3px;pointer-events:auto}
 .primary:hover{background:#a99fff;color:#14120f}
 .bottom{position:absolute;bottom:4vh;left:6%;right:6%;color:#aaa7a2}
 .bottom a{display:flex;gap:14px;align-items:center;font-size:14px}
@@ -215,7 +215,7 @@ body.coding main{padding-top:56px}
 .art .math{font-family:var(--mono);font-weight:bold}
 .art .sub{fill:#b7c6e2}
 .art .node-title{font-weight:600}
-figcaption{border:0;text-transform:none;letter-spacing:0;font:clamp(16px,1.2vw,21px)/1.45 Arial;color:#d9def1;align-items:baseline;gap:1rem;padding:16px 0}
+figcaption{border:0;text-transform:none;letter-spacing:0;font:clamp(16px,1.2vw,21px)/1.45 var(--sans);color:#d9def1;align-items:baseline;gap:1rem;padding:16px 0}
 figcaption b{white-space:nowrap;font:14px var(--mono)}
 figure .row{gap:8px;flex-wrap:wrap}
 figure button{padding:9px 14px;border-color:#424d70}
@@ -243,7 +243,6 @@ body:has(#study[open]){overflow:hidden}
     <div id="preferences">
       <label><span>Reading level</span><select id="level" aria-label="Reading level"><option>Beginner</option><option>Deep Dive</option></select></label>
       <button id="lookup">Glossary</button><a id="launch" href="#chapter8">Playground</a>
-      <button id="motion">Pause motion</button>
     </div>
     <button id="theme" aria-label="Switch to light mode">
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
@@ -279,7 +278,9 @@ body:has(#study[open]){overflow:hidden}
 <p>Change the JavaScript and press Run or Ctrl + Enter. The browser calls your function once per pixel. Return three numbers for red, green and blue. Try <code>return [b, g, r];</code> to swap red and blue.</p></div>
 <div><div class="row" style="height:46px"><small id="stageLabel">Original image</small><button id="compare" disabled>Show original</button></div>
 <canvas class="photo" id="screen" width="640" height="400" aria-label="Processed image. Click to inspect a pixel."></canvas>
-<label>Inspect pixel <input type="range" id="position" min="0" max="255999" value="98600"></label>
+<div id="pixelStage" class="diagramLab" hidden><svg role="img" aria-label="Nine by nine pixel detail"></svg></div>
+<div id="displayMode" role="group" aria-label="Image view"><button aria-pressed="true" id="showPhoto">Photo</button><button aria-pressed="false" id="showGrid">Pixel press</button></div>
+<label>Inspect pixel <input type="range" id="position" min="0" max="255999" value="69583"></label>
 <output id="readout" aria-live="polite"></output></div></div>
 </div>
 <div class="lab"><div><canvas class="photo" id="preview" width="640" height="400" aria-label="Landscape preview. Use the pixel slider to select a pixel."></canvas><label>Inspect a pixel <input id="pixel" type="range" min="0" max="255999" value="98600"></label><output id="bytes"></output></div>

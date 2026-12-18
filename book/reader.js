@@ -1,4 +1,4 @@
-// Navigation, color preference and reading controls for the second edition.
+// Navigation, color preference and reading controls for the fourth edition.
 (()=>{
   const doc=document.documentElement, theme=$('#theme');
   function setTheme(light){

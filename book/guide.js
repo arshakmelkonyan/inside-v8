@@ -9,7 +9,12 @@ function group(id,labels,change,start=0){
  const box=document.getElementById(id);
  const list=labels.map((label,i)=>{
   const b=document.createElement('button'); b.textContent=label;
-  b.onclick=()=>{list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change(i)};
+  b.onclick=()=>{const animate=list.some(x=>x.hasAttribute('aria-pressed'));list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change(i);
+    if(animate) {
+      const note=box.parentElement.querySelector('#trade,#parseNote,#who,#memoryNote,#decision,#reach');
+      if(note)bookMotion.appear(note);
+    }
+  };
   box.append(b);return b
  });
  list[start].click();
@@ -56,40 +61,45 @@ field(1,'architecture','Read the engine map.',
  row.forEach((n,j)=>{
   if(j)dest.append(i===2||i===4?' · ':' → ');
   const b=document.createElement('button');b.textContent=parts[n][0];
-  b.onclick=()=>{document.querySelectorAll('#architecture .route button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#part').innerHTML='<strong>'+parts[n][0]+'</strong><p>'+parts[n][1]+'</p>'};
+  b.onclick=()=>{document.querySelectorAll('#architecture .route button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));bookMotion.appear($('#part'));$('#part').innerHTML='<strong>'+parts[n][0]+'</strong><p>'+parts[n][1]+'</p>'};
   dest.append(b)
  })
 });
 $('#path0 button').click();
 field(1,'pixel-guide','A picture in four numbers.',
- 'A pixel is one dot in a picture. RGB describes how much red, green and blue light it contributes. RGBA adds alpha, the opacity. A byte holds eight binary digits. That gives 256 possible combinations, numbered 0 to 255.</p><p>Our picture uses one byte per channel. Slide alpha toward zero to see through the dot. A negative replaces each color with 255 minus its value and keeps opacity unchanged.',
+ 'A pixel is one dot in a picture. Its red, green and blue channels set the color. RGBA adds a fourth channel, alpha, for opacity. Each channel uses one byte, a value from 0 to 255.</p><p>Slide alpha toward zero to see through the pixel. Invert RGB subtracts each color from 255 and leaves alpha alone.',
  '<div id="swatch"><div></div></div><div id="sliders"></div><output id="rgba"></output><button id="flip">Invert RGB</button> <button id="restore">Reset</button>',
  'scene1-1','Try a photograph');
 const base=[24,126,210,255];
 $('#sliders').innerHTML=base.map((v,i)=>'<label class="channel">'+['Red','Green','Blue','Alpha'][i]+'<input type="range" min="0" max="255" value="'+v+'"><b></b></label>').join('');
 const inputs=[...document.querySelectorAll('.channel input')];
-function paint(){
- const a=inputs.map(s=>Number(s.value));
- inputs.forEach((s,i)=>s.nextElementSibling.textContent=a[i]);
- $('#swatch div').style.background='rgba('+a.slice(0,3).join(',')+','+a[3]/255+')';
- $('#rgba').textContent='RGBA ['+a.join(', ')+']   ·   Red in binary '+a[0].toString(2).padStart(8,'0');
+let shown=base.slice();
+function paint(duration=0){
+ const from=shown.slice(),to=inputs.map(s=>Number(s.value));
+ bookMotion.tween($('#swatch'),duration,t=>{
+   const a=shown=to.map((v,i)=>Math.round(from[i]+(v-from[i])*bookMotion.smooth(t)));
+   inputs.forEach((s,i)=>s.nextElementSibling.textContent=a[i]);
+   $('#swatch div').style.background='rgba('+a.slice(0,3).join(',')+','+a[3]/255+')';
+   $('#rgba').textContent='RGBA ['+a.join(', ')+']   ·   Red in binary '+a[0].toString(2).padStart(8,'0');
+ });
 }
-$('#sliders').oninput=paint;$('#flip').onclick=()=>{inputs.slice(0,3).forEach(s=>s.value=255-s.value);paint()};
-$('#restore').onclick=()=>{inputs.forEach((s,i)=>s.value=base[i]);paint()};paint();
+$('#sliders').oninput=()=>paint();
+$('#flip').onclick=()=>{inputs.slice(0,3).forEach(s=>s.value=255-s.value);paint(260)};
+$('#restore').onclick=()=>{inputs.forEach((s,i)=>s.value=base[i]);paint(260)};paint();
 const lesson=(n,title,copy,art)=>field(n,'field'+n,title,copy,art,'scene'+n+'-1','Continue the story');
 lesson(2,'How much work up front?',
- 'Early interpreters repeatedly decoded operations while a page was running. Compiling everything up front could instead make people wait before the page responded. Explore how V8 changed the balance between starting quickly and running quickly.',
- '<small>Selected milestones · JavaScript execution</small><div class="actions" id="years"></div><pre id="era"></pre><p id="trade"></p>');
+ 'An interpreter can start quickly but may decode the same operation many times. Compiling everything first can delay the first click. Pick a year to see how V8 split the work.',
+ '<small>Selected milestones · JavaScript execution</small><div class="actions" id="years"></div><div id="era"></div><p id="trade"></p>');
 group('years',['2008','2017','2021','2023'],i=>{
- $('#era').textContent=['Source → native code','Bytecode → Ignition\n         ↳ TurboFan','Bytecode → Ignition\n         ↳ Sparkplug\n         ↳ TurboFan','Bytecode → Ignition\n         ↳ Sparkplug\n         ↳ Maglev\n         ↳ TurboFan'][i];
+ activity.era(i);
  $('#trade').textContent=['Generate instructions for the processor directly. This avoids interpreting the same operations repeatedly.','Start with compact instructions. Save more expensive analysis for code that benefits from it.','Sparkplug adds a quick route to machine code when full optimization would cost too much.','Maglev bridges the gap with some optimization at a lower compilation cost. Branches show available choices.'][i]
 });
 lesson(3,'From words to a tree.',
- 'Syntax is the way code is written. Grammar is the set of rules for combining its pieces. A keyword has a reserved job, an identifier names something, and an operator describes an action. Watch how the parser connects them.',
- '<small>Inside function invert(value)</small><div class="actions" id="parseSteps"></div><pre id="parseView"></pre><p id="parseNote"></p>');
+ 'Syntax describes how code is written. Grammar tells the parser which pieces fit together. In this example, return is a keyword, value is a name, and the minus sign tells V8 to subtract.',
+ '<small>Inside function invert(value)</small><div class="actions" id="parseSteps"></div><div id="parseView"></div><p id="parseNote"></p>');
 group('parseSteps',['Source','Tokens','Tree','Binding'],i=>{
- $('#parseView').innerHTML=['<b>return</b> 255 - value;','return    keyword\n255       number literal\n-         subtraction operator\nvalue     identifier\n;         punctuation','ReturnStatement\n└── BinaryExpression (−)\n    ├── left   255\n    └── right  value','<b>const</b> value = 7;\n<b>function</b> invert(value) {\n  <b>return</b> 255 - value;\n}\ninvert(24)   // 231'][i];
- $('#parseNote').textContent=['The source is a sequence of characters. Which part belongs to return?','A token is one meaningful piece. The scanner finds five here.','The abstract syntax tree (AST) says to subtract first and return the result. The left and right operands have different jobs.','The parameter is closer in the written nesting than the outer value. It binds to 24 for this call, so the outer 7 is ignored.'][i]
+ activity.parse(i);
+ $('#parseNote').textContent=['The source is a sequence of characters. Which part belongs to return?','A token is one meaningful piece. The scanner finds five here.','Read the abstract syntax tree (AST) from the bottom up. Subtract value from 255, then return the result.','The parameter is closer in the written nesting than the outer value. It binds to 24 for this call, so the outer 7 is ignored.'][i]
 });
 lesson(4,'Run five instructions.',
  'Source code is for the programmer. Bytecode is a compact recipe for an interpreter, a program that performs instructions one at a time. Machine code is what the physical CPU executes.</p><p>Step through invert(24). The saved slot r0 and the working slot called the accumulator belong to the interpreter’s model of a call.',
@@ -97,8 +107,11 @@ lesson(4,'Run five instructions.',
 const ops=['00   LdaSmi.Wide [255]','04   Star0','05   Ldar a0','07   Sub r0, [0]','10   Return'];
 let pc=0;
 function instruction(){
- $('#machine').innerHTML=ops.map((t,i)=>'<span class="'+(pc===i?'hotline':'')+'">'+t+'</span>').join('');
- $('#slots').innerHTML='<span><i>Input a0</i>24</span><span><i>Saved r0</i>'+(pc>=2?255:'—')+'</span><span><i>Accumulator</i>'+['—',255,255,24,231,231][pc]+'</span>';
+ const machine=$('#machine');
+ if(!machine.children.length)machine.innerHTML=ops.map(t=>'<span>'+t+'</span>').join('');
+ Array.from(machine.children).forEach((el,i)=>el.classList.toggle('hotline',i===pc));
+ activity.bytes($('#slots'),['Input a0','Saved r0','Accumulator'],[24,pc>=2?255:'—',['—',255,255,24,231,231][pc]],i=>pc>0&&(pc===2?i===1:i===2));
+ if(pc)bookMotion.appear($('#effect'));
  $('#effect').textContent=['The highlighted line runs next. The numbers on the left are byte offsets.','Load 255 into the accumulator.','Save a copy of 255 in r0.','Read the argument 24 into the accumulator.','Subtract 24 from 255. The result is ready, but the image is still unchanged.','Return 231 to the caller. These slots show the final snapshot before the frame disappears.'][pc];
  $('#advance').textContent=pc===5?'Replay ↺':'Execute next →';
 }
@@ -113,21 +126,20 @@ group('memActs',['Allocate','Share','Copy','Edit red','Release view'],i=>{
  if(i===2)copy=data.slice(0,4);
  if(i===3)data[0]=255-data[0];
  if(i===4)view=null;
- $('#storage').innerHTML=Array.from(data,(v,j)=>'<span class="'+(view&&j<4?'hot':'')+'"><i>+'+j+'</i>'+v+'</span>').join('');
+ activity.bytes($('#storage'),Array.from(data,(_,i)=>'+'+i),data,j=>view&&j<4);
+ bookMotion.appear($('#memory'));
  $('#memory').textContent='Shared preview   '+(view?'['+view.join(', ')+']':'—')+'\nSeparate copy    '+(copy?'['+copy.join(', ')+']':'—');
  $('#memoryNote').textContent=['Eight bytes hold two pixels. Choose Share, then Copy, then Edit red.','subarray creates a view over the first four bytes. Its buffer still has eight bytes.','slice copies four bytes into new storage.','Watch the first byte. A shared preview follows the edit. A separate copy keeps its old value.','Only the preview reference was dropped. The main array still needs all eight bytes.'][i]
 });
 lesson(6,'When is a shortcut worth it?',
  'Optimization means doing the same job with less work. A just-in-time (JIT) compiler produces machine code while the program runs. It can use feedback, a record of the values seen so far. A function that runs frequently is called hot.',
- '<small>Hypothetical number guard · real JS subtraction</small><pre>function invert(value) {\n  return 255 - value;\n}</pre><div id="guard" class="actions"></div><output id="decision"></output><p>Type specialization means preparing a path for a particular kind of value. A guard checks the assumption. A failed check may lead to deoptimization, a return to less specialized code. This demo measures no V8 tier changes.</p>');
-group('guard',['24','"24"','"red"'],i=>{const x=[24,'24','red'][i];$('#decision').textContent='Type: '+typeof x+' → '+(i?'guard fails → convert to number':'guard passes')+'\n255 − '+JSON.stringify(x)+' = '+(255-x)+(i===2?' (not a number)':'')});
+ '<small>Hypothetical number guard · real JS subtraction</small><pre>function invert(value) {\n  return 255 - value;\n}</pre><div id="guard" class="actions"></div><div id="guardPath"></div><output id="decision"></output><p>Type specialization means preparing a path for a particular kind of value. A guard checks the assumption. A failed check may lead to deoptimization, a return to less specialized code. This demo measures no V8 tier changes.</p>');
+group('guard',['24','"24"','"red"'],i=>{activity.guard(i);const x=[24,'24','red'][i];$('#decision').textContent='Type: '+typeof x+' → '+(i?'guard fails → convert to number':'guard passes')+'\n255 − '+JSON.stringify(x)+' = '+(255-x)+(i===2?' (not a number)':'')});
 lesson(7,'Can a circle keep itself alive?',
  'If every discarded picture stayed in memory, the editor would eventually run out of room. Garbage collection recovers space. A root is a starting point such as a live global. A path of references from a root makes an object reachable.',
  '<small>Reachability model · two linked objects</small><div id="cycle">Root <i>→</i> <span>A</span> ⇄ <span>B</span></div><div class="actions" id="cycleActs"></div><p id="reach"></p>');
 group('cycleActs',['Keep in history','Remove root link','Collect unreachable'],i=>{
- const graph=$('#cycle');
- graph.classList.toggle('muted',i>0);
- graph.innerHTML=i===2?'Root &nbsp; · &nbsp; Space available again':'Root <i>'+(i?'×':'→')+'</i> <span>A</span> ⇄ <span>B</span>';
+ activity.cycle(i);
  $('#reach').textContent=['Marking follows the root to A and then B. If history keeps these objects forever by mistake, that is a memory leak.','The circle still exists, but no root reaches it. Both objects are eligible for collection. The timing is up to V8.','In this simulated collection the unreachable cycle is gone. The process may reuse the space without returning it to the operating system.'][i]
 });
 })();

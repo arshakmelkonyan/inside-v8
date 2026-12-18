@@ -32,10 +32,28 @@ const presets=[
 ];
 const screenContext=$('#screen').getContext('2d');
 let processed=null, before=true, step=0, running=null;
+let pixelGrid;
+function switchPhoto(grid){
+  $('#screen').hidden=grid;
+  $('#pixelStage').hidden=!grid;
+  $('#showPhoto').setAttribute('aria-pressed',String(!grid));
+  $('#showGrid').setAttribute('aria-pressed',String(grid));
+  drawPixel();
+  bookMotion.appear(grid?$('#pixelStage'):$('#screen'));
+}
+$('#showPhoto').onclick=()=>switchPhoto(false);
+$('#showGrid').onclick=()=>switchPhoto(true);
 function drawPixel(){
   const i=Number($('#position').value),x=i%640,y=Math.floor(i/640);
   const rgb=image=>Array.from(image.data.slice(i*4,i*4+3)).join(', ');
-  screenContext.putImageData(before?original:processed,0,0);
+  const displayed=before?original:processed;
+  if(!$('#pixelStage').hidden){
+    const svg=$('#pixelStage svg');
+    pixelGrid??=buildPixelStudy(svg,null,'studio');
+    pixelGrid(x,y,displayed);
+    svg.setAttribute('aria-label','Pixel at '+x+', '+y+'. Original RGB '+rgb(original)+'. Displayed RGB '+rgb(displayed)+'.');
+  }
+  screenContext.putImageData(displayed,0,0);
   screenContext.strokeStyle='#101124';screenContext.lineWidth=4;screenContext.strokeRect(x-5,y-5,11,11);
   screenContext.strokeStyle='white';screenContext.lineWidth=2;screenContext.strokeRect(x-5,y-5,11,11);
   $('#stageLabel').textContent=before?'Original image':'Your result';
@@ -95,11 +113,11 @@ function execute(trace=false){
     if(error){report(error,true);return}
     processed=new ImageData(pixels,640,400);
     before=trace;step=trace?1:0;
-    report('Ran pixel() 256,000 times. Click the image to inspect a result.');
+    report('Ran pixel() 256,000 times. Choose Pixel press to study the surrounding colors.');
     drawPixel();
     if(narrow.matches && document.body.classList.contains('coding')){
       const actions=$('#studio .tools');
-      const bottom=$('#screen').getBoundingClientRect().bottom;
+      const bottom=($('#screen').hidden?$('#pixelStage'):$('#screen')).getBoundingClientRect().bottom;
       if(bottom>innerHeight-54 && actions.getBoundingClientRect().bottom>0){
         actions.scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
       }
@@ -115,7 +133,7 @@ $('#editor').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.prevent
 $('#execute').onclick=()=>execute();
 $('#preset').onchange=()=>{loadExample();execute()};
 $('#defaults').onclick=loadExample;
-$('#compare').onclick=()=>{step=0;before=!before;drawPixel()};
+$('#compare').onclick=()=>{step=0;before=!before;drawPixel();bookMotion.appear($('#readout'))};
 $('#position').oninput=()=>{step=0;drawPixel()};
 $('#screen').onclick=e=>{
   const rect=e.currentTarget.getBoundingClientRect();
@@ -124,6 +142,6 @@ $('#screen').onclick=e=>{
 };
 $('#stepPixel').onclick=()=>{
   if(!processed){execute(true);return}
-  step=(step+1)%4;before=step===1||step===2;drawPixel();
+  step=(step+1)%4;before=step===1||step===2;drawPixel();bookMotion.appear($('#readout'));
 };
 loadExample();

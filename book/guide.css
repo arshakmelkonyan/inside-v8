@@ -43,16 +43,16 @@ header #level{color:var(--ice);cursor:pointer}option{background:#17191b}
 #architecture{align-items:start}#architecture .route{margin:9px 0 20px;gap:7px}
 #architecture .route button{padding:9px 11px}
 #part{border-left:2px solid var(--fire);padding-left:1.3em;margin:2em 0;min-height:9em}
-#part strong,.entry strong{font:normal 28px Georgia;color:var(--paper)}
+#part strong,.entry strong{font:normal 28px var(--serif);color:var(--paper)}
 #part p{margin:6px 0}
-.term{display:inline;font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;text-decoration:underline dotted #a9d4f488;text-underline-offset:4px}
+.term{display:inline;font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;text-decoration:underline solid var(--ice) 1px;text-underline-offset:.19em;text-decoration-skip-ink:auto}
 .term:hover{color:var(--ice)}
 #dictionary{width:min(680px,78vw);max-height:85vh;overscroll-behavior:contain}
 #searchTerms{width:100%;padding:12px;background:#101112;border:1px solid #656769}
 .entry{margin:22px 0;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .entry strong{display:block;color:var(--ice);margin-bottom:5px}
 body:has(#dictionary[open]){overflow:hidden}
-.detail{border-left:2px solid var(--ice);padding:0 0 0 18px;margin:10px 0 18px;color:#e0e5e7;font:clamp(16px,1.13vw,21px)/1.55 Arial}
+.detail{border-left:2px solid var(--ice);padding:0 0 0 18px;margin:10px 0 18px;color:#e0e5e7;font:clamp(16px,1.13vw,21px)/1.55 var(--sans)}
 .detail small{color:var(--ice);display:block;margin-bottom:6px}
 .detail a{display:inline-block;margin:10px 14px 0 0}
 body:not(.advanced) .detail{display:none}
@@ -85,7 +85,7 @@ body.coding #chapters{display:none}
 #journey button[aria-pressed=true],#machine .hotline{position:relative}
 #journey button[aria-pressed=true]:after,#machine .hotline:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#fff2cd;transform-origin:left;animation:readLine .4s ease-out}
 @keyframes readLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#swatch div{transition:background .15s linear}
+
 #cycle span{transition:opacity .35s}
 #dictionary .row{position:sticky;top:-32px;padding:12px 0;background:#191b1d}
 #dictionary .row h3{margin:0}

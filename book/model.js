@@ -202,7 +202,7 @@ function schedule(){
   });
 }
 split.addEventListener('input',schedule);
-$('#motion').addEventListener('click',schedule);
+motionPreference.addEventListener('change',schedule);
 for(const event of ['scroll','hashchange','load'])addEventListener(event,schedule,{passive:true});
 addEventListener('resize',schedule,{passive:true});
 schedule();
