@@ -82,13 +82,28 @@ const accent='var(--diagram-accent)',white='var(--paper)',gray='var(--muted)',vi
 const text=(x,y,s,size=21,c=white,style='')=>`<text x="${x}" y="${y}" class="${style}" font-size="${size}" fill="${c}" text-anchor="middle">${s}</text>`;
 const line=(x,y,a,b,live=true)=>`<path d="M${x} ${y} L${a} ${b}" stroke="${live?accent:'#566283'}" stroke-width="2.4" fill="none"/>`;
 function arrow(x,y,a,b,color=accent){
-  const angle=Math.atan2(b-y,a-x)*180/Math.PI;
-  return `<g stroke="${color}" fill="none" stroke-width="2.5"><path d="M${x} ${y}L${a} ${b}"/><path transform="translate(${a} ${b}) rotate(${angle})" d="M-10 -6L0 0L-10 6"/></g>`;
+  const dx=a-x,dy=b-y,diagonal=dx!==0&&dy!==0;
+  // Each terminal meets its box at a right angle.
+  const vertical=(dy<0&&Math.abs(dy)<70)||dx===0;
+  const mid=vertical?(b+y)/2:(a+x)/2;
+  const bend=vertical?'C'+x+' '+mid+' '+a+' '+mid+' '+a+' '+b:'C'+mid+' '+y+' '+mid+' '+b+' '+a+' '+b;
+  const d='M'+x+' '+y+(diagonal?bend:'L'+a+' '+b);
+  const angle=diagonal?(vertical?(dy>0?90:-90):(dx>0?0:180)):Math.atan2(dy,dx)*180/Math.PI;
+  return `<g class="connector" stroke="${color}" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${d}" pathLength="1" stroke-dasharray="1" stroke-opacity=".82"/>
+    <path transform="translate(${a} ${b}) rotate(${angle})" d="M-9 -5L0 0L-9 5"/>
+    <path d="${d}" stroke-width="4.2" pathLength="1" stroke-dasharray=".14 1.2" opacity="0"/>
+    <circle cx="${x}" cy="${y}" r="4" fill="var(--node)" stroke-width="2"/>
+  </g>`;
 }
 function node(x,y,width,title,subtitle='',tint=accent){
   const h=subtitle?78:54;
-  return `<g transform="translate(${x} ${y})"><rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="12" fill="var(--node)" stroke="${tint}" stroke-opacity=".7" stroke-width="1.6"/>`+
-    text(0,subtitle?-4:7,title,22,tint,'node-title')+(subtitle?text(0,22,subtitle,18,gray):'')+'</g>';
+  const key=title.replace(/[^a-z0-9]/gi,'')+'-'+width;
+  const size=Math.min(24,Math.floor((width-18)/Math.max(1,title.length*.55)));
+  return `<g class="graphNode" data-node="${key}" transform="translate(${x} ${y})"><g class="nodeInner">
+    <rect x="${-width/2}" y="${4-h/2}" width="${width}" height="${h}" rx="17" fill="var(--node)"/>
+    <rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="17" fill="color-mix(in srgb, ${tint} 8%, var(--node))" stroke="${tint}" stroke-opacity=".68" stroke-width="1.6"/>`+
+    text(0,subtitle?-4:8,title,size,tint,'node-title')+(subtitle?text(0,23,subtitle,20,gray):'')+'</g></g>';
 }
 function illustration(c,k,toggle){
   let g='';
@@ -102,12 +117,12 @@ function illustration(c,k,toggle){
       }).join('')+line(124,62,124,365)+'<circle class="signal-dot" cx="124" cy="62" r="6"/>';
     }else{
       const tiles=range(24,i=>range(14,j=>`<rect rx="2" x="${58+i*22}" y="${35+j*18}" width="18" height="14" fill="rgb(${Array.from(original.data.slice((j*25*640+i*26)*4,(j*25*640+i*26)*4+3))})"/>`));
-      g='<defs><clipPath id="wipe"><rect width="0" height="300"/></clipPath></defs><g id="grid">'+tiles+'</g><use href="#grid" clip-path="url(#wipe)" style="filter:invert(1)"/><path id="scan" d="M50 32V291" stroke="white" stroke-width="3"/>'+text(320,338,'1,920 × 1,080 × 3 colors',24,gray)+text(320,393,'6,220,800 calls',38,accent,'math');
+      g='<defs><clipPath id="wipe"><rect width="0" height="300"/></clipPath></defs><g id="grid">'+tiles+'</g><use href="#grid" clip-path="url(#wipe)" style="filter:invert(1)"/><path id="scan" d="M50 32V291" stroke="white" stroke-width="3"/>'+text(320,338,'1,920 × 1,080 × 3 colors',24,gray)+text(320,393,'6,220,800 calls',38,accent,'math callCount');
     }
   }
   if(c===1){
     const dates=['2006','2008','2017','2023'];
-    g=text(320,160,dates[k],116,accent,'node-title')+text(320,215,['Aarhus, Denmark','Chrome launches','Ignition and TurboFan','Maglev arrives'][k],32)+text(320,257,['A team starts building V8','Compile directly to machine code','Start quickly, optimize later','A faster route to optimized code'][k],21,gray);
+    g=text(320,160,dates[k],116,accent,'node-title yearNumber')+text(320,215,['Aarhus, Denmark','Chrome launches','Ignition and TurboFan','Maglev arrives'][k],32)+text(320,257,['A team starts building V8','Compile directly to machine code','Start quickly, optimize later','A faster route to optimized code'][k],21,gray);
     g+=line(65,325,575,325,false)+'<path class="history-progress" d="M65 325h510" pathLength="1" stroke-dasharray="1"/>'+range(4,i=>`<circle cx="${65+170*i}" cy="325" r="${k===i?11:6}" fill="${i<=k?accent:gray}"/>`+text(65+170*i,375,dates[i],21,k===i?accent:gray));
   }
   if(c===2){
@@ -116,14 +131,12 @@ function illustration(c,k,toggle){
         const x=95+i*150;
         return line([188,308,380,464][i],120,x,215)+`<g class="token">${node(x,247,135,s,'',[violet,gold,accent,white][i])}${text(x,315,['send back','number','subtract','input'][i],20,gray)}</g>`;
       }).join('');
-    }else if(k<3){
-      g=arrow(180,283,277,220)+arrow(460,283,363,220)+arrow(320,160,320,102)
-        +node(320,67,235,k===1?'Return the result':'Return 231','',accent)
-        +node(320,190,245,k===1?'Subtract':'255 − 24','',white)
-        +node(155,331,220,'255','Largest byte',gold)+node(485,331,220,k===1?'value':'24',k===1?'Input channel':'Value of red',violet);
-    }else{
-      g=text(320,83,'Input value = 24',23,gray)+text(320,153,toggle?'return':'return 255 - value;',31,white,'math')+text(320,193,toggle?'255 - value;':'',28,gray,'math')+arrow(320,217,320,264)+node(320,320,364,toggle?'undefined':'231',toggle?'Black channel · 0':'Stored brightness · 231',toggle?gold:accent);
-    }
+    }else if(k===1){
+      g=arrow(155,283,262,221,gold)+arrow(485,283,378,221,violet)+arrow(320,160,320,102)
+        +node(320,67,255,'Return the result','',accent)
+        +node(320,190,245,'Subtract','',white)
+        +node(155,331,226,'255','Largest byte',gold)+node(485,331,226,'value','Input channel',violet);
+    }else return '<svg class="pixelStudy" viewBox="0 0 536 360" role="img"></svg>';
   }
   if(c===3){
     const ops=['Load 255','Save 255','Load 24','Subtract','Return 231'];
@@ -131,7 +144,7 @@ function illustration(c,k,toggle){
     g=text(155,49,'Instructions',21,gray)+text(448,49,'Working space',21,gray);
     g+=ops.map((s,i)=>node(160,103+i*66,212,s,'',i===index?accent:gray)).join('');
     g+=`<circle class="instruction" cx="35" cy="${103+index*66}" r="7" fill="${accent}"/>`;
-    g+=text(454,117,'Accumulator',22,violet)+text(454,197,[255,24,231,231][k],76,accent,'math')+
+    g+=text(454,117,'Accumulator',22,violet)+text(454,197,[255,24,231,231][k],76,accent,'math accumulator')+
       text(454,241,['Start with white','Read the red channel','255 − 24 = 231','Send 231 back'][k],21,white)+
       node(454,333,268,k?'Saved number · 255':'No saved number','Input · 24',gold);
   }
@@ -146,17 +159,17 @@ function illustration(c,k,toggle){
     g+=node(480,357,224,'ArrayBuffer','Actual bytes',accent);
   }
   if(c===5){
-    g=range(14,i=>`<rect rx="5" x="${49+i*39}" y="50" width="30" height="37" fill="${toggle&&i===13?gold:accent}" opacity="${.44+i*.04}"/>`)+text(320,126,toggle?'13 numbers, then one string':'14 calls with numbers',21,gray);
+    g=range(14,i=>`<rect class="sampleBar" rx="5" x="${49+i*39}" y="50" width="30" height="37" fill="${toggle&&i===13?gold:accent}" opacity="${.44+i*.04}"/>`)+text(320,126,toggle?'13 numbers, then one string':'14 calls with numbers',21,gray);
     g+=node(320,185,332,toggle?'invert("24")':'invert(24)','',toggle?gold:violet)+arrow(320,213,320,238)+node(320,280,436,['Record input types','Put the math in the loop','Is this a number?',toggle?'No · convert text to 24':'Yes · use the shortcut'][k],['V8 sees a pattern','Skip a separate call','Check before subtracting',toggle?'Use a more general path':'The input is a number'][k],toggle?gold:accent)+text(320,388,'255 − 24 = 231',32,white,'math');
   }
   if(c===6){
     const live=k<2||(k===2&&!toggle);
     g=node(130,72,218,'Root','Live program',white)+arrow(130,112,130,159)+node(130,201,218,'History','Saved previews',violet);
     if(live)g+=arrow(240,201,365,110)+arrow(480,150,480,250);
-    if(k<3)g+=`<g opacity="${live?1:.5}">`+node(480,110,226,'Preview','One pixel',gold)+node(480,292,226,'Buffer','Entire image',accent)+'</g>';
-    if(k<2)g+='<circle class="signal-dot" cx="130" cy="130" r="6"/>';
+    if(k<3)g+=`<g class="reachable" opacity="${live?1:.42}">`+node(480,110,226,'Preview','One pixel',gold)+node(480,292,226,'Buffer','Entire image',accent)+'</g>';
+    
     if(k===1)g+=arrow(102,287,160,287,gray)+arrow(160,313,102,313,gray)+node(70,300,60,'A','',gray)+node(193,300,60,'B','',gray);
-    if(k===3)g+=range(36,i=>`<rect class="cell" rx="4" x="${278+i%9*34}" y="${95+Math.floor(i/9)*46}" width="27" height="38" fill="${violet}" stroke="#526383"/>`);
+    if(k===3)g+=range(36,i=>`<rect class="cell" rx="7" x="${278+i%9*34}" y="${95+Math.floor(i/9)*46}" width="27" height="38" fill="${violet}" stroke="#526383"/>`);
     g+=text(320,393,k===1?'A and B are isolated':live?'Still reachable':k===2?'Ready for collection':'Storage can be reused',24,accent);
   }
   return '<svg viewBox="0 0 640 430" aria-hidden="true">'+g+'</svg>';

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Inside V8 — A JavaScript story · Version 2</title>
+<title>Inside V8 — A JavaScript story · Version 3</title>
 <meta name="theme-color" content="#101112">
 <script>try{if(localStorage.getItem('insideV8Theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
@@ -279,7 +279,9 @@ body:has(#study[open]){overflow:hidden}
 <p>Change the JavaScript and press Run or Ctrl + Enter. The browser calls your function once per pixel. Return three numbers for red, green and blue. Try <code>return [b, g, r];</code> to swap red and blue.</p></div>
 <div><div class="row" style="height:46px"><small id="stageLabel">Original image</small><button id="compare" disabled>Show original</button></div>
 <canvas class="photo" id="screen" width="640" height="400" aria-label="Processed image. Click to inspect a pixel."></canvas>
-<label>Inspect pixel <input type="range" id="position" min="0" max="255999" value="98600"></label>
+<div id="pixelStage" class="diagramLab" hidden><svg role="img" aria-label="Nine by nine pixel detail"></svg></div>
+<div id="displayMode" role="group" aria-label="Image view"><button aria-pressed="true" id="showPhoto">Photo</button><button aria-pressed="false" id="showGrid">Pixel press</button></div>
+<label>Inspect pixel <input type="range" id="position" min="0" max="255999" value="69583"></label>
 <output id="readout" aria-live="polite"></output></div></div>
 </div>
 <div class="lab"><div><canvas class="photo" id="preview" width="640" height="400" aria-label="Landscape preview. Use the pixel slider to select a pixel."></canvas><label>Inspect a pixel <input id="pixel" type="range" min="0" max="255999" value="98600"></label><output id="bytes"></output></div>

@@ -1,4 +1,4 @@
-/* Version 2 · shared ink, paper, controls and diagram colors */
+/* Version 3 · shared ink, paper, controls and diagram colors */
 :root{
   --bg:#101112;--panel:#1a1c1e;--paper:#fff4df;--muted:#d3d1cb;--dim:#abaeaf;--line:#3a3d3f;
   --fire:#ff8a55;--ice:#a7d5f6;--gold:#ffcf8e;--diagram-accent:#ff9a64;--node:#171c20;
