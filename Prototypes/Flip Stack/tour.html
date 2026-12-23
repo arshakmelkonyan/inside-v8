@@ -1,0 +1,25 @@
+<div id="atlas" aria-label="Interactive chapter previews">
+  <div id="atlasBody">
+    <div id="tourCopy">
+      <div id="editionLine"></div>
+      <div id="tourText" aria-live="polite" aria-atomic="true"></div>
+      <div id="tourActions">
+        <button id="playTour" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg><span>Play tour</span></button>
+        <a id="readLayer" href="#chapter1">Open chapter 01</a>
+      </div>
+    </div>
+    <div id="workbench" aria-hidden="true">
+      <div id="calibration"></div>
+      <div id="rays"></div>
+      <div id="planes"></div>
+      <div id="ruler"></div>
+    </div>
+    <input id="wipeControl" aria-label="Amount of photo filter" type="range" min="5" max="95" value="50" hidden>
+    <div id="deckControl">
+      <button id="prevPlate" type="button" aria-label="Previous layer"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <span id="sample">Scroll to flip</span>
+      <button id="advanceLayer" type="button" aria-label="Next layer"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div id="tourStrip" role="group" aria-label="Preview a chapter"></div>
+</div>
