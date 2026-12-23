@@ -1,5 +1,5 @@
 // Keep the editor accessible as a standalone screen with browser back/forward.
-function routeStudio(){
+function routeStudio(covered=false){
   const active=location.hash==='#chapter8';
   const wasActive=document.body.classList.contains('coding');
   document.body.classList.toggle('coding',active);
@@ -14,7 +14,7 @@ function routeStudio(){
     schedule();
   }
   // The playground is a separate screen, so it has no scroll distance to animate.
-  if(active!==wasActive && !frozen){
+  if(active!==wasActive && !frozen && covered!==true){
     const screen=active?$('#studio'):document.getElementById(location.hash.slice(1))||$('#cover');
     const start=screen.querySelector('.frame,.workspace,h1,.sheet')||screen;
     start.animate([{opacity:.28,transform:'translateY('+(active?28:-28)+'px)'},{opacity:1,transform:'none'}],

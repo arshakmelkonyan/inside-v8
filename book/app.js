@@ -64,8 +64,7 @@ function connectFigure(section,c,figure,inlineIndex){
   const caption=figure.querySelector('figcaption');
   function jump(delta){
     const target=c*4+current+delta;
-    if(target>=28){location.hash='chapter8';return}
-    if(delta===1&&current===3){location.hash='chapter'+(c+2);return}
+    if(delta===1&&current===3){chapterTurn.go('#chapter'+(c+2));return}
     const id=target<0?'pixel-guide':'scene'+(Math.floor(target/4)+1)+'-'+(target%4+1);
     const dest=document.getElementById(id);
     history.pushState(null,'','#'+id);
@@ -220,14 +219,14 @@ function connectFigure(section,c,figure,inlineIndex){
       }
     };
   }
-  return ({scenes,height},scroll)=>{
+  return ({scenes,height,travelling},scroll)=>{
     const center=scroll+height*.46;
     let index=0;
     articles.forEach((a,i)=>{if(scenes.get(a).top<center)index=i});
     if(current!==index){
       oldIndex=current;current=index;toggled=false;render();seen=false;
     }
-    if(!seen&&scenes.get(articles[0]).top<scroll+height*.99){seen=true;run()}
+    if(!travelling&&!seen&&scenes.get(articles[0]).top<scroll+height*.99){seen=true;run()}
   };
 }
 motionPreference.addEventListener('change',()=>{
@@ -335,6 +334,7 @@ let previousChapter,lastOffset=0,afterFling;
 function sync(layout,scroll){
   const {titles,height,travel}=layout;
   // Skip entrances for panels being passed during a fling or chapter jump.
+  layout.travelling=document.documentElement.hasAttribute('data-travelling');
   layout.fast=layout.mobile&&!frozen&&Math.abs(scroll-lastOffset)>Math.max(55,height*.07);
   lastOffset=scroll;
   if(layout.fast){

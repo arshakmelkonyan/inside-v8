@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101112">
 <script>try{if(localStorage.getItem('insideV8Theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
-*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:auto;scroll-padding-top:70px}
 body{margin:0;background:#0c0d19;color:#f6f6ff;font:18px/1.6 var(--sans);--fire:#78f4d2;--line:#353653;--mono:'Courier New',monospace}
 button,a,input,select{font:inherit;color:inherit;accent-color:var(--fire)}button,a{cursor:pointer;text-decoration:none}button,select{background:#15162a;border:1px solid #585550;padding:10px 19px;border-radius:4px;font-size:15px}button:hover,a:hover{color:var(--fire)}:focus-visible{outline:3px solid #ffa575;outline-offset:5px}
 header,.row,footer{display:flex;align-items:center;justify-content:space-between}
@@ -242,6 +242,14 @@ body:has(#study[open]){overflow:hidden}
     <button id="options" aria-expanded="false" aria-controls="preferences" aria-label="Reading tools">Aa</button>
     <div id="preferences">
       <label><span>Reading level</span><select id="level" aria-label="Reading level"><option>Beginner</option><option>Deep Dive</option></select></label>
+      <div class="modePicker">
+        <div id="readingMode" role="radiogroup" aria-label="Reading level">
+          <label><input type="radio" name="reading-level" value="Beginner" checked>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>Beginner</label>
+          <label><input type="radio" name="reading-level" value="Deep Dive">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 6 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M2 14l8 4 8-4"/></svg>Deep Dive</label>
+        </div>
+      </div>
       <button id="lookup">Glossary</button><a id="launch" href="#chapter8">Playground</a>
     </div>
     <button id="theme" aria-label="Switch to light mode">

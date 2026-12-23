@@ -79,16 +79,26 @@ document.querySelectorAll('.reading').forEach((el,i)=>{
  el.insertAdjacentHTML('beforeend','<div class="detail"><small>Deep dive &nbsp; / &nbsp; '+names[n]+'</small>'+notes[n][i%4]+'<br><a target="_blank" rel="noopener" href="'+posts[n]+'">V8 notes ↗</a><a target="_blank" rel="noopener" href="https://github.com/v8/v8/blob/main/src/'+sources[n]+'">Source ↗</a></div>');
 });
 const level=$('#level');
-function applyLevel(){
- const anchor=[...document.querySelectorAll('.plate,article,.title,#studio')].find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.46&&r.bottom>innerHeight*.46});
- const y=anchor?.getBoundingClientRect().top;
- document.body.classList.toggle('advanced',level.selectedIndex===1);
- if(anchor)window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
- try{localStorage.v8Level=level.value}catch{}
- schedule();
+const modePicker=$('#readingMode');
+const deepMode=modePicker.querySelector('[value="Deep Dive"]');
+// The initial preference needs no measurements. On a switch, reuse the
+// reader's measured blocks and preserve the lesson after reflow.
+try{if(localStorage.v8Level==='Deep Dive')deepMode.checked=true}catch{}
+level.selectedIndex=Number(deepMode.checked);
+document.body.classList.toggle('advanced',deepMode.checked);
+function setReadingMode(e){
+  level.value=e.target.value;
+  modePicker.querySelector('[value="'+level.value+'"]').checked=true;
+  if(geometry&&!geometry.coding){
+    const mid=scrollY+innerHeight*.46;
+    const here=geometry.blocks.find(r=>r.top<=mid&&r.bottom>mid);
+    if(here)levelAnchor={el:here.el,y:here.top-scrollY};
+  }
+  document.body.classList.toggle('advanced',deepMode.checked);
+  try{localStorage.v8Level=e.target.value}catch{}
+  invalidateLayout();
 }
-try{if(localStorage.v8Level==='Deep Dive')level.selectedIndex=1}catch{}
-level.onchange=applyLevel;applyLevel();
+level.onchange=modePicker.onchange=setReadingMode;
 document.body.insertAdjacentHTML('beforeend','<dialog id="dictionary" aria-labelledby="dictTitle"><div class="row"><h3 id="dictTitle">Glossary</h3><button id="endDict">Close</button></div><input id="searchTerms" type="search" aria-label="Search definitions" placeholder="Search words or meanings…" autofocus><div id="terms"></div></dialog>');
 const dict=$('#dictionary'),query=$('#searchTerms'),words=Object.keys(definitions).sort((a,b)=>a.localeCompare(b));
 function filter(){
@@ -96,10 +106,10 @@ function filter(){
  $('#terms').innerHTML=words.filter(w=>(w+' '+definitions[w]).toLowerCase().includes(key)).sort((a,b)=>Number(b.toLowerCase()===key)-Number(a.toLowerCase()===key)).map(w=>'<div class="entry"><strong>'+w+'</strong>'+definitions[w]+'</div>').join('')||'<p>No entry found. Try a shorter word.</p>';
  dict.scrollTop=0;
 }
-function show(word){query.value=word;filter();dict.showModal();query.select()}
-query.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();dict.close()}};
-query.oninput=filter;$('#lookup').onclick=()=>show('');$('#endDict').onclick=()=>dict.close();
-document.addEventListener('click',e=>{if(e.target.matches('.term'))show(e.target.dataset.word)});
+function show(word,trigger){query.value=word;filter();glossarySheet.open(trigger)}
+query.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();glossarySheet.close()}};
+query.oninput=filter;$('#lookup').onclick=()=>show('');$('#endDict').onclick=()=>glossarySheet.close();
+document.addEventListener('click',e=>{if(e.target.matches('.term'))show(e.target.dataset.word,e.target)});
 const pattern=new RegExp('\\b('+words.slice().sort((a,b)=>b.length-a.length).join('|')+')(?:s|es)?\\b','gi');
 document.querySelectorAll('.reading p,.plate>div:first-child>p,.sheet>p:not([id]),#studio p').forEach(p=>{
  const used=new Set();

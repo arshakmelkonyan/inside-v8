@@ -15,8 +15,8 @@ def face(name, asset, weights):
 
 fonts = face("Source Sans 3", "sans.woff2", "200 900") + face("Source Serif 4", "serif.woff2", "400")
 shell = shell.replace("<style>", "<style>\n" + fonts, 1)
-shell = shell.replace("</style>", "\n".join((folder / name).read_text() for name in ("guide.css","reader.css","mobile.css","edition.css")) + "</style>")
-scripts = "\n".join((folder / file).read_text() for file in ("vendor/acorn.js", "story.js", "art.js", "motion.js", "pixel.js", "app.js", "studio.js", "model.js", "activities.js", "guide.js", "explore.js", "reader.js"))
+shell = shell.replace("</style>", "\n".join((folder / name).read_text() for name in ("guide.css","reader.css","mobile.css","edition.css","turn.css","desktop.css")) + "</style>")
+scripts = "\n".join((folder / file).read_text() for file in ("vendor/acorn.js", "story.js", "art.js", "motion.js", "pixel.js", "app.js", "studio.js", "model.js", "activities.js", "guide.js", "explore.js", "turn.js", "reader.js", "scroll.js"))
 if shell.count("/* scripts */") != 1:
     raise ValueError("Expected one script placeholder in shell.html.in")
 for filename in ("Inside-V8.html", "index.html", "book/shell.html"):

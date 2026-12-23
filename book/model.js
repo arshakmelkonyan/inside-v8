@@ -59,7 +59,7 @@ function direct(layout,scroll){
   const title=titles[index];
   if(mobile){
     visible=0;
-    if(opening>anchor && layout.coverBottom>scroll+anchor){
+    if(opening>anchor+1 && layout.coverBottom>scroll+anchor){
       slot=coverSlot;
       angle=-31+arrival*75;
       spread=12+burst*19;
@@ -80,7 +80,7 @@ function direct(layout,scroll){
     }
   }else{
     if(stage.parentElement!==document.body)main.before(stage);
-    if(opening>anchor){
+    if(opening>anchor+1){
       intro.style.opacity=1-ease(arrival*1.8);
     }else if(title){
       active=index;
@@ -131,7 +131,7 @@ function direct(layout,scroll){
 
 // Keep document coordinates until a block actually changes size. One observer
 // also handles expanded notes, a different reading level and font changes.
-let geometry,readingMark,storyBlocks,labBlocks;
+let geometry,readingMark,storyBlocks,labBlocks,levelAnchor;
 function invalidateLayout(){
   geometry=null;
   schedule();
@@ -194,6 +194,11 @@ function schedule(){
     }
     geometry.height=innerHeight;
     if(!coding)geometry.travel=Math.max(1,geometry.pageHeight-geometry.height);
+    if(levelAnchor){
+      const r=geometry.scenes?.get(levelAnchor.el);
+      if(r)scrollTo({top:r.top-levelAnchor.y,behavior:'instant'});
+      levelAnchor=null;
+    }
     trackPosition(geometry);
     if(coding)return;
     const scroll=scrollY;

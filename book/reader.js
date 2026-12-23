@@ -1,5 +1,5 @@
 // Navigation, color preference and reading controls for the fourth edition.
-(()=>{
+const glossarySheet=(()=>{
   const doc=document.documentElement, theme=$('#theme');
   function setTheme(light){
     doc.dataset.theme=light?'light':'dark';
@@ -51,49 +51,24 @@
     $('#study .art').scrollLeft=on?$('#study .art').clientWidth*.33:0;
   };
 
-  // Keep desktop fragment scrolling. Phones can have 40,000 px between
-  // shortcuts, so cap travel time and let a new gesture take over immediately.
-  let trip=0;
-  function cancelTrip(){
-    if(trip)cancelAnimationFrame(trip);
-    trip=0;
-  }
-  for(const type of ['pointerdown','touchstart','wheel','keydown','popstate','hashchange','orientationchange']){
-    addEventListener(type,cancelTrip,{passive:true});
-  }
   function follow(link){
-    const dest=document.getElementById(link.hash.slice(1));
-    if(!dest)return;
-    cancelTrip();
-    const editor=dest.id==='chapter8'||document.body.classList.contains('coding');
-    if(editor||!narrow.matches||frozen){
-      if(location.hash!==link.hash)location.hash=link.hash;
-      else dest.scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
+    const hash=link.hash;
+    if(/^#chapter[1-8]$/.test(hash)||hash==='#cover'){
+      chapterTurn.go(hash);
       return;
     }
-    const from=scrollY;
-    const padding=parseFloat(getComputedStyle(doc).scrollPaddingTop)||header.offsetHeight;
-    const to=Math.max(0,from+dest.getBoundingClientRect().top-padding);
-    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
-    const distance=to-from;
-    const duration=Math.min(560,290+85*Math.log1p(Math.abs(distance)/innerHeight));
-    const start=performance.now();
-    function glide(now){
-      const t=clamp((now-start)/duration);
-      const progress=t<.5?4*t*t*t:1-4*(1-t)**3;
-      window.scrollTo({top:from+distance*progress,behavior:'instant'});
-      trip=t<1?requestAnimationFrame(glide):0;
-    }
-    if(Math.abs(distance)>1)trip=requestAnimationFrame(glide);
+    const dest=document.getElementById(hash.slice(1));
+    if(!dest)return;
+    if(document.body.classList.contains('coding')){location.hash=hash;return}
+    if(location.hash!==hash)history.pushState(null,'',hash);
+    dest.scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
   }
-  for(const nav of [rail,$('#contents')]){
-    nav.addEventListener('click',event=>{
-      const a=event.target.closest('a');
-      if(!a||event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
-      event.preventDefault();
-      follow(a);
-    });
-  }
+  document.addEventListener('click',event=>{
+    const a=event.target.closest('a[href^="#chapter"],a[href="#cover"],.frame aside a,.plate .continue,.coverActions a');
+    if(!a||event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||a.closest('dialog'))return;
+    event.preventDefault();
+    follow(a);
+  });
   const menu=$('#menu'), directory=$('#directory'), panel=$('#directoryPanel');
   const skin=$('#morph path'), close=$('#close');
   const rows=[...directory.querySelectorAll('nav a')];
@@ -136,30 +111,37 @@
     }
     return path;
   }
-  let frame=0,source=menu,progress=0;
-  function morph(opening,finished){
-    cancelAnimationFrame(frame);
-    panel.style.transform='';
-    const start=performance.now(),from=progress,target=opening?1:0;
-    const origin=source.getBoundingClientRect(),dest=panel.getBoundingClientRect();
-    const duration=(opening?(narrow.matches?420:570):(narrow.matches?205:300))*Math.abs(target-from);
-    directory.classList.add('flowing');
-    function draw(now){
-      const t=frozen||!duration?1:clamp((now-start)/duration);
-      progress=from+(target-from)*t;
-      const reveal=ease((progress-.58)/.39);
-      directory.style.setProperty('--shade',ease(progress/.7));
-      panel.style.opacity=reveal;
-      panel.style.transform='translateY('+((1-reveal)*-11)+'px) scale('+(0.97+reveal*.03)+')';
-      skin.style.fill='color-mix(in srgb, var(--fire) '+(100*(1-ease((progress-.27)/.44)))+'%, var(--panel))';
-      skin.setAttribute('d',stretch(origin,dest,progress));
-      if(t<1){frame=requestAnimationFrame(draw);return}
-      directory.classList.remove('flowing');
-      panel.style.transform='';
-      finished?.();
-    }
-    draw(start);
+  // Keep the position of each sheet independently, so a close can reverse
+  // a partly completed opening without jumping to the full-size panel.
+  function makeMorph(dialog,content,path){
+    let frame=0,progress=0;
+    return function move(originButton,opening,finished){
+      cancelAnimationFrame(frame);
+      content.style.transform='';
+      const start=performance.now(),from=progress,target=opening?1:0;
+      const origin=originButton.getBoundingClientRect(),dest=content.getBoundingClientRect();
+      const duration=(opening?(narrow.matches?420:570):(narrow.matches?205:300))*Math.abs(target-from);
+      dialog.classList.add('flowing');
+      function draw(now){
+        const t=frozen||!duration?1:clamp((now-start)/duration);
+        progress=from+(target-from)*t;
+        const reveal=ease((progress-.58)/.39);
+        dialog.style.setProperty('--shade',ease(progress/.7));
+        content.style.opacity=reveal;
+        content.style.transform='translateY('+((1-reveal)*-11)+'px) scale('+(0.97+reveal*.03)+')';
+        path.style.fill='color-mix(in srgb, var(--fire) '+(100*(1-ease((progress-.27)/.44)))+'%, var(--panel))';
+        path.setAttribute('d',stretch(origin,dest,progress));
+        if(t<1){frame=requestAnimationFrame(draw);return}
+        dialog.classList.remove('flowing');
+        content.style.transform='';
+        finished?.();
+      }
+      draw(start);
+    };
   }
+  let source=menu;
+  const moveDirectory=makeMorph(directory,panel,skin);
+  const morph=(opening,finished)=>moveDirectory(source,opening,finished);
   function openDirectory(e){
     if(directory.open)return;
     source=e.currentTarget;
@@ -198,11 +180,80 @@
     if(a){e.preventDefault();dismiss(a)}
     else if(e.target===directory) dismiss();
   };
-  for(const id of ['study','dictionary']){
-    const dialog=document.getElementById(id);
+  {
+    const dialog=$('#study');
     dialog.addEventListener('click',e=>{
       const r=dialog.getBoundingClientRect();
       if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
     });
   }
+  const dict=$('#dictionary'),lookup=$('#lookup'),terms=$('#terms');
+  const search=$('#searchTerms'),done=$('#endDict');
+  const holder=document.createElement('div');
+  holder.id='glossaryPanel';
+  const shape=$('#morph').cloneNode(true);
+  shape.id='glossaryMorph';
+  const moveGlossary=makeMorph(dict,holder,shape.querySelector('path'));
+  const searchBox=document.createElement('div');
+  searchBox.className='termSearch';
+  searchBox.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>';
+  const count=document.createElement('small');
+  count.setAttribute('role','status');
+  count.setAttribute('aria-live','polite');
+  const heading=$('#dictionary .row');
+  let opener=lookup;
+  function updateResults(){
+    const n=terms.querySelectorAll('.entry').length;
+    count.textContent=n+' '+(n===1?'term':'terms');
+    terms.scrollTop=0;
+  }
+  function openGlossary(trigger){
+    if(dict.open)return;
+    if(narrow.matches){dict.showModal();search.select();return}
+    opener=trigger||lookup;
+    toolsOpen(false);
+    dict.classList.add('asSheet');
+    done.textContent='×';
+    done.setAttribute('aria-label','Close glossary');
+    searchBox.append(search);
+    heading.insertBefore(count,done);
+    holder.append(heading,searchBox,terms);
+    dict.append(shape,holder);
+    dict.showModal();
+    lookup.setAttribute('aria-expanded','true');
+    search.focus({preventScroll:true});
+    search.select();
+    updateResults();
+    moveGlossary(opener,true);
+    if(!frozen)Array.from(terms.children).slice(0,6).forEach((row,i)=>row.animate([
+      {opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}
+    ],{duration:205,delay:315+i*26,easing:'ease-out',fill:'backwards'}));
+  }
+  function closeGlossary(){
+    if(!dict.open||dict.classList.contains('leaving'))return;
+    if(!dict.classList.contains('asSheet')){dict.close();return}
+    dict.classList.add('leaving');
+    moveGlossary(opener,false,()=>{
+      dict.close();
+      dict.classList.remove('asSheet','leaving');
+      lookup.setAttribute('aria-expanded','false');
+      done.textContent='Close';
+      done.removeAttribute('aria-label');
+      count.remove();
+      dict.replaceChildren(heading,search,terms);
+      opener.focus({preventScroll:true});
+    });
+  }
+  lookup.setAttribute('aria-haspopup','dialog');
+  lookup.setAttribute('aria-controls','dictionary');
+  search.addEventListener('input',updateResults);
+  dict.addEventListener('cancel',e=>{
+    if(dict.classList.contains('asSheet')){e.preventDefault();closeGlossary()}
+  });
+  dict.addEventListener('click',e=>{
+    if(e.target!==dict)return;
+    const r=dict.getBoundingClientRect();
+    if(dict.classList.contains('asSheet')||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeGlossary();
+  });
+  return {open:openGlossary,close:closeGlossary};
 })();

@@ -1,0 +1,36 @@
+/* Keep controls fixed while only the old and new viewports move. */
+html[data-glide] header{view-transition-name:book-header}
+html[data-glide] #rail{view-transition-name:book-rail}
+html[data-glide]::view-transition{pointer-events:none}
+html[data-glide]::view-transition-group(*){animation:none}
+html[data-glide]::view-transition-old(*),html[data-glide]::view-transition-new(*){animation:none;mix-blend-mode:normal}
+html[data-glide]::view-transition-old(book-header),html[data-glide]::view-transition-old(book-rail){display:none}
+html[data-glide]::view-transition-group(book-header),html[data-glide]::view-transition-group(book-rail){z-index:2}
+html[data-glide]::view-transition-old(root),html[data-glide]::view-transition-new(root){
+  animation:scroll-out 240ms cubic-bezier(.2,.7,.25,1) both
+}
+html[data-glide]::view-transition-new(root){animation-name:scroll-in}
+html[data-glide=up]::view-transition-old(root){animation-name:scroll-out-back}
+html[data-glide=up]::view-transition-new(root){animation-name:scroll-in-back}
+@keyframes scroll-out{to{transform:translateY(-100%)}}
+@keyframes scroll-in{from{transform:translateY(100%)}}
+@keyframes scroll-out-back{to{transform:translateY(100%)}}
+@keyframes scroll-in-back{from{transform:translateY(-100%)}}
+@media(max-width:900px),(max-height:520px){
+  #rail{touch-action:manipulation}
+  #rail a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #rail a[aria-current]:after{animation-duration:.33s}
+}
+@media(max-width:360px){
+  #railLabel{font-size:11px;padding-inline:2px 5px}
+  #rail a b{font-size:12px}
+}
+
+html[data-travelling] #rail a:after,
+html[data-travelling] #chapters .art *,
+html[data-travelling] .diagramLab *{transition:none!important;animation:none!important}
+html[data-travelling] #chapters .art .retiring{display:none}
+html[data-travelling] #chapters .spread{overflow-anchor:none}
+
+html[data-studio-path] #chapter8{display:block}
+html[data-travelling]{overflow-anchor:none}
