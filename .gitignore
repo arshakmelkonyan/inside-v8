@@ -1,2 +1,8 @@
-
+# Local build caches and private tooling
 .tutor/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.DS_Store

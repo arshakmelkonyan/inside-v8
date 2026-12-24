@@ -73,5 +73,4 @@ page = page.replace('<section id="cover">', '<section id="cover">' + (here / "to
 page = page.replace('</script></body>', '\n' + (here / "tour.js").read_text().replace("/* reverse faces */", (here / "plates.js").read_text()) + '\n</script></body>')
 page = page.replace("</style>", style + "\n</style>")
 page = page.replace("</script></body>", (language / "switch.js").read_text() + "\n</script></body>")
-for name in ("Inside-V8.html", "index.html", "book/shell.html"):
-    (root / name).write_text(page)
+(root / "index.html").write_text(page)
