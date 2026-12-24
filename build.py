@@ -1,5 +1,46 @@
-"""Build the eight-chapter offline edition."""
+"""Build a single offline desktop prototype using the local course as its reader."""
 from pathlib import Path
-from runpy import run_path
 
-run_path(str(Path(__file__).resolve().parent / "book" / "assemble.py"))
+root = Path(__file__).resolve().parent
+here = root / "flip"
+source = root / "book" / "shell.html"
+page = source.read_text()
+book = source.parent
+
+# Import the Version 4 controls, glossary and theme, but keep the prototype's
+# original chapter switch, wheel handling and chapter heights.
+for name in ("turn.js", "scroll.js"):
+    current = (book / name).read_text()
+    if page.count(current) != 1:
+        raise ValueError(f"Version 4 does not match {name}. Check its build before updating Flip Stack.")
+    page = page.replace(current, (here / "motion" / name).read_text())
+
+# Flip Stack never enters the newer reader's multi-page travel mode.
+travel = (book / "turn.css").read_text().partition("html[data-travelling]")[2]
+if travel:
+    page = page.replace("html[data-travelling]" + travel, "")
+page = page.replace("({scenes,height,travelling},scroll)", "({scenes,height},scroll)")
+page = page.replace("if(!travelling&&!seen&&", "if(!seen&&")
+page = page.replace("  layout.travelling=document.documentElement.hasAttribute('data-travelling');\n", "")
+
+# Leave the original diagram layout and timing intact in both themes.
+desktop = (book / "desktop.css").read_text()
+controls = "".join(line for line in desktop.splitlines(keepends=True)
+                   if not line.startswith(("  #chapters .title{height:", "  #cycle.diagramLab",
+                                           "  #chapters figure .art svg text{")))
+# The prototype cover is pinned inside a long scroll area. Paint the original
+# Version 4 gradient on its visible surface, at the same viewport scale.
+controls = controls.replace("[data-theme=light] #cover{", "[data-theme=light] #atlas{")
+if page.count(desktop) != 1:
+    raise ValueError("Check Version 4's desktop styles before importing its theme.")
+page = page.replace(desktop, controls)
+
+for key in ['<section id="cover">', '</style>', '</script></body>']:
+    if page.count(key) != 1:
+        raise ValueError("Check the course template before inserting the tour.")
+page = page.replace("A JavaScript story · Version 4", "Flip Stack")
+page = page.replace("</style>", (here / "tour.css").read_text() + "\n</style>")
+page = page.replace('<section id="cover">', '<section id="cover">' + (here / "tour.html").read_text())
+page = page.replace('</script></body>', '\n' + (here / "tour.js").read_text().replace("/* reverse faces */", (here / "plates.js").read_text()) + '\n</script></body>')
+for name in ("Inside-V8.html", "index.html"):
+    (root / name).write_text(page)
