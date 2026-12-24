@@ -5,8 +5,8 @@ const courseLanguage=(()=>{
  const pick=(english,armenian)=>active?armenian:english;
  function change(armenian){
    if(active===armenian)return;
-   const anchor=geometry&&!geometry.coding&&geometry.blocks.find(r=>
-     r.top<=scrollY+innerHeight*.46 && r.bottom>scrollY+innerHeight*.46);
+   const line=scrollY+readingLine();
+   const anchor=geometry?.blocks.find(r=>r.top<=line&&r.bottom>line);
    if(anchor&&anchor.el.id!=='cover')levelAnchor={el:anchor.el,y:anchor.top-scrollY};
    active=armenian;
    document.documentElement.lang=active?'hy':'en';

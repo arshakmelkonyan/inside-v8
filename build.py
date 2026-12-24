@@ -1,4 +1,4 @@
-"""Assemble the Version 7 desktop reader and embed both languages for offline use."""
+"""Assemble the Version 10 desktop reader and embed both languages for offline use."""
 import json
 import runpy
 from base64 import b64encode
@@ -17,7 +17,7 @@ for family, weight in [("Sans", 400), ("Sans", 700), ("Serif", 400)]:
     style += ("@font-face{font-family:'Noto " + family + " Armenian';font-weight:" + str(weight)
               + ";font-display:swap;src:url(data:font/ttf;base64," + data + ") format('truetype')}\n")
 style += (language / "navbar.css").read_text() + (language / "reading.css").read_text()
-scripts = "\n".join((language / name).read_text() for name in ("hy.js", "terms.js", "language.js"))
+scripts = "\n".join((language / name).read_text() for name in ("hy.js", "terms.js", "lessons.js", "language.js"))
 page = page.replace("const story = [", scripts + "\nconst story = [", 1)
 
 # Import the Version 4 controls, glossary and theme, but keep the prototype's

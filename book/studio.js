@@ -51,23 +51,35 @@ function drawPixel(){
     const svg=$('#pixelStage svg');
     pixelGrid??=buildPixelStudy(svg,null,'studio');
     pixelGrid(x,y,displayed);
-    svg.setAttribute('aria-label','Pixel at '+x+', '+y+'. Original RGB '+rgb(original)+'. Displayed RGB '+rgb(displayed)+'.');
+    translatePicture(svg);
+    svg.setAttribute('aria-label',localText('Pixel at ','Փիքսելը՝ ')+x+', '+y+localText('. Original RGB ','։ Սկզբնական RGB՝ ')+rgb(original)+localText('. Displayed RGB ','։ Ցուցադրված RGB՝ ')+rgb(displayed));
   }
   screenContext.putImageData(displayed,0,0);
   screenContext.strokeStyle='#101124';screenContext.lineWidth=4;screenContext.strokeRect(x-5,y-5,11,11);
   screenContext.strokeStyle='white';screenContext.lineWidth=2;screenContext.strokeRect(x-5,y-5,11,11);
-  $('#stageLabel').textContent=before?'Original image':'Your result';
+  $('#stageLabel').textContent=before?localText('Original image','Բնօրինակ'):localText('Your result','Քո արդյունքը');
   $('#compare').disabled=!processed;
-  $('#compare').textContent=before?'Show result':'Show original';
-  const notes=['Pixel ('+x+', '+y+')   ·   RGB ['+rgb(original)+']'+(processed?' → ['+rgb(processed)+']':''),
-    '1 / 3   Read input bytes at offset '+i*4+'   ·   ['+rgb(original)+']',
-    '2 / 3   Call pixel('+rgb(original)+', '+x+', '+y+')',
-    processed?'3 / 3   Write RGB ['+rgb(processed)+']   ·   Alpha stays 255':''];
+  $('#compare').textContent=before?localText('Show result','Ցույց տալ արդյունքը'):localText('Show original','Ցույց տալ բնօրինակը');
+  const notes=[localText('Pixel (','Փիքսել (')+x+', '+y+')   ·   RGB ['+rgb(original)+']'+(processed?' → ['+rgb(processed)+']':''),
+    localText('1 / 3   Read input bytes at offset ','1 / 3   Կարդալ բայթերը՝ սկսած դիրքից ')+i*4+'   ·   ['+rgb(original)+']',
+    localText('2 / 3   Call pixel(','2 / 3   Կանչել pixel(')+rgb(original)+', '+x+', '+y+')',
+    processed?localText('3 / 3   Write RGB [','3 / 3   Գրել RGB [')+rgb(processed)+localText(']   ·   Alpha stays 255',']   ·   Alpha-ն մնում է 255'):''];
   $('#readout').textContent=notes[step];
-  $('#stepPixel').textContent=['Step through pixel','Call function','Write result','End trace'][step];
+  $('#stepPixel').textContent=localText(['Step through pixel','Call function','Write result','End trace'],['Քայլ առ քայլ','Կանչել ֆունկցիան','Գրել արդյունքը','Ավարտել'])[step];
 }
+let lastReport='';
+function showReport(){
+  const message=hy.messages[lastReport]??lastReport
+    .replace('Define a function named pixel.','Սահմանիր pixel անունով ֆունկցիա։')
+    .replace('Return three finite numbers, e.g. [r, g, b].','Վերադարձրու երեք վերջավոր թիվ, օրինակ՝ [r, g, b]։')
+    .replace('Worker unavailable. Open this HTML in Chrome.','Worker-ը հասանելի չէ։ Բացիր այս ֆայլը Chrome-ով։')
+    .replace(' · pixel ',' · փիքսել ');
+  $('#log').textContent=localText(lastReport,message);
+}
+courseLanguage.onChange(()=>{showReport();drawPixel()});
 function report(message,error=false){
-  $('#log').textContent=message;
+  lastReport=message;
+  showReport();
   $('#log').classList.toggle('error',error);
 }
 function stopRun(){

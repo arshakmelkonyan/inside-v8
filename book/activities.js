@@ -1,11 +1,18 @@
 // Reusable lesson diagrams. The instructions and storage examples keep their
 // existing DOM nodes, so values and active states can change independently.
 const activity=(()=>{
-  function diagram(id,height,body,description){
+  function translateActivity(svg){
+    translatePicture(svg);
+    if(svg.dataset.description)svg.setAttribute('aria-label',localText(svg.dataset.description,svg.dataset.armenian));
+  }
+  courseLanguage.onChange(()=>document.querySelectorAll('#chapters .sheet svg').forEach(translateActivity));
+  function diagram(id,height,body,description,armenian){
     const host=document.getElementById(id);
     host.classList.add('diagramLab');
     const svg=bookMotion.replace(host,'<svg viewBox="0 0 640 '+height+'" role="img">'+body+'</svg>');
-    svg.setAttribute('aria-label',description);
+    svg.dataset.description=description;
+    svg.dataset.armenian=armenian;
+    translateActivity(svg);
     if(host.dataset.started)bookMotion.trace(svg);
     host.dataset.started='true';
   }
@@ -20,7 +27,7 @@ const activity=(()=>{
       const y=174+(i-(choices.length-1)/2)*78;
       g+=arrow(265,174,386,y,i===0?accent:gold)+node(505,y,224,label,'',i===0?accent:gold);
     });
-    diagram('era',348,g,source+' to '+choices.join(' or '));
+    diagram('era',348,g,source+' to '+choices.join(' or '),source+' → '+choices.join(' կամ '));
   }
   function parse(i){
     const box=$('#parseView');
@@ -40,7 +47,7 @@ const activity=(()=>{
       +node(158,135,237,'invert(24)','Function call',violet)+arrow(278,135,360,135)
       +node(485,135,231,'value = 24','Local parameter',gold)+arrow(485,177,485,224)
       +node(485,268,231,'Return 231','255 − 24',accent)+text(157,275,'Outer 7 is unused',23,gray);
-    diagram(box.id,338,g,['Return 255 minus value','Five tokens in source order','Return the subtraction of value from 255','The input 24 binds to the local parameter. The outer 7 is ignored.'][i]);
+    diagram(box.id,338,g,['Return 255 minus value','Five tokens in source order','Return the subtraction of value from 255','The input 24 binds to the local parameter. The outer 7 is ignored.'][i],hy.examples.parseNote[i]);
   }
   function guard(i){
     const label=['24','"24"','"red"'][i],result=i===2?'NaN':'231';
@@ -48,7 +55,7 @@ const activity=(()=>{
     g+=node(490,66,239,'Number check',i?'Convert the text':'Already a number',i?gold:violet);
     g+=arrow(490,109,490,170,i?gold:violet)+node(490,218,239,i===2?'255 − NaN':'255 − 24',i?'General path':'Fast path',white);
     g+=arrow(365,218,259,218)+node(141,218,216,result,i===2?'Not a number':'Result',accent);
-    diagram('guardPath',290,g,label+' follows the '+(i?'general':'fast')+' path and gives '+result);
+    diagram('guardPath',290,g,label+' follows the '+(i?'general':'fast')+' path and gives '+result,label+(i?'․ ընդհանուր ուղի, արդյունքը՝ ':'․ արագ ուղի, արդյունքը՝ ')+result);
   }
   function cycle(i){
     let g=node(106,94,150,'Root','',white);
@@ -61,7 +68,7 @@ const activity=(()=>{
       g+=range(10,j=>'<rect class="freeBlock" x="'+(263+35*j)+'" y="63" width="27" height="62" rx="7" fill="var(--node)" stroke="var(--edge)"/>');
     }
     const sentence=['History keeps both objects alive','The cycle is unreachable','Space is available again'][i];
-    diagram('cycle',224,g+text(320,189,sentence,25,i===0?violet:accent),sentence);
+    diagram('cycle',224,g+text(320,189,sentence,25,i===0?violet:accent),sentence,hy.diagram[sentence]);
     $('#cycle').firstElementChild.querySelectorAll('.freeBlock').forEach((el,j)=>{
       bookMotion.animate(el,[{fill:'var(--ice)',opacity:0},{opacity:1,offset:.25},{fill:'var(--node)',opacity:1}],530,90+35*j)
     });

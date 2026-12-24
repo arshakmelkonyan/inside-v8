@@ -5,7 +5,7 @@
     if(document.body.classList.contains('touring'))return false;
     if(narrow.matches)return !document.body.classList.contains('coding')&&
       !e.target.closest?.('dialog,textarea,select,pre,#preferences,[contenteditable]');
-    if(e.target.closest?.('dialog,[contenteditable]'))return false;
+    if(e.target.closest?.('dialog,[contenteditable],select')||document.querySelector('dialog[open]'))return false;
     const local=e.target.closest?.('pre,textarea');
     if(!local||!e.deltaY)return true;
     // Let code panels scroll internally, but catch overscroll at either end.
@@ -13,7 +13,7 @@
   }
 
   // Count a trackpad's tail of decreasing deltas as part of the same gesture.
-  let last=-Infinity,sign=0,used=0,returnDistance=0;
+  let last=-Infinity,sign=0,used=0,returnDistance=0,lastStep=0,peak=0,falling=0;
   let touch=null,releaseTimer;
   const root=document.documentElement;
   let restore=null;
@@ -39,7 +39,7 @@
   }
   // Keep a single moving destination across wheel ticks. A critically damped
   // spring preserves the current speed when a new tick extends the glide.
-  let frame=0,goal=0,y=0,speed=0,painted=0,stamp=0;
+  let frame=0,goal=0,y=0,speed=0,painted=0,stamp=0,rate=.035;
   function cancelGlide(){
     cancelAnimationFrame(frame);
     frame=0;
@@ -53,13 +53,13 @@
     }
     const dt=Math.max(0,Math.min(64,now-stamp));
     stamp=now;
-    const rate=.036,decay=Math.exp(-rate*dt);
+    const decay=Math.exp(-rate*dt);
     const error=y-goal,drift=speed+rate*error;
     y=goal+(error+drift*dt)*decay;
     speed=(speed-drift*rate*dt)*decay;
     const done=frozen||Math.abs(goal-y)<.48;
     painted=done?goal:Math.round(y);
-    scrollTo({top:painted,behavior:'instant'});
+    positionReader(painted);
     if(done)cancelGlide();
     else frame=requestAnimationFrame(glide);
   }
@@ -68,7 +68,8 @@
       goal=y=painted=scrollY;
       stamp=performance.now();
     }
-    goal=Math.max(lower,goal+delta);
+    const ceiling=geometry?.travel??(document.documentElement.scrollHeight-innerHeight);
+    goal=Math.max(lower,Math.min(ceiling,goal+delta));
     if(frozen){
       cancelGlide();
       scrollTo({top:goal,behavior:'instant'});
@@ -90,7 +91,8 @@
     const distance=Math.abs(e.deltaY)*unit;
     const elapsed=e.timeStamp-last;
     if(direction!==sign)cancelGlide();
-    if(elapsed>190||direction!==sign)used=returnDistance=0;
+    const newGesture=elapsed>175||direction!==sign;
+    if(newGesture)used=returnDistance=lastStep=peak=falling=0;
     last=e.timeStamp;
     sign=direction;
     if(!narrow.matches){
@@ -98,20 +100,30 @@
       const edge=document.body.classList.contains('coding')?0:stackEntry.end;
       e.preventDefault();
       if(direction<0&&edge>0&&scrollY<=edge+1){
+        if(!newGesture&&distance<lastStep&&distance<peak*.7){lastStep=distance;return}
         cancelGlide();
         returnDistance+=distance;
         if(returnDistance>=26){returnDistance=0;chapterTurn.backToStack()}
         return;
       }
-      // Give everyday input its full distance. Ease into a ceiling for large
-      // spikes and a separate, continuously replenished limit for bursts.
-      const h=innerHeight,knee=Math.min(120,h*.16),max=h*.30;
-      const requested=distance*1.10;
-      const step=requested<=knee?requested:
-        knee+(max-knee)*(-Math.expm1(-(requested-knee)/(max-knee)));
-      used=Math.max(0,used-Math.max(0,elapsed)*h*.00145);
-      const free=Math.max(0,h*.32-used);
-      const room=h*.53-used-free;
+      // A wheel notch keeps its normal distance. A continuous trackpad
+      // stream gets a shorter response and less travel as it coasts to rest.
+      const h=innerHeight;
+      const freshPush=falling>=3&&distance>Math.max(14,lastStep*1.8);
+      if(freshPush){used=falling=peak=0}
+      falling=distance<lastStep?falling+1:distance>lastStep?0:falling;
+      peak=Math.max(peak,distance);
+      const coasting=falling>=3&&distance<peak*.75;
+      const notch=distance>=45&&Math.abs(lastStep-distance)<1&&elapsed>42;
+      lastStep=distance;
+      rate=elapsed<42&&distance<80 ? .056 : .035;
+      const knee=Math.min(120,h*.17),max=h*.29;
+      const step=distance<=knee?distance:
+        knee+(max-knee)*(-Math.expm1(-(distance-knee)/(max-knee)));
+      const refill=coasting ? .00025 : notch ? .00165 : .00095;
+      used=Math.max(0,used-Math.max(0,elapsed)*h*refill);
+      const free=Math.max(0,h*.35-used);
+      const room=Math.max(0,h*.56-used-free);
       const pixels=step<=free?step:free+room*(-Math.expm1(-(step-free)/Math.max(.001,room)));
       used+=pixels;
       moveReader(direction*pixels,edge);

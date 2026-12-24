@@ -100,7 +100,7 @@ const buildPixelStudy=(()=>{
     label(output,177,309,'Stored red',17,sub,'','start');
     const result=label(output,351,315,231,32,copper,'v8digits','end');
     return ({v,n,cut,play,run,pulse})=>{
-      words(input,v);words(math,cut>.52?'Skipped':'255 − '+v);words(result,n);
+      words(input,v);words(math,cut>.52?localText('Skipped','Բաց թողնվեց'):'255 − '+v);words(result,n);
       set(swatch,{fill:colorByte(n)});
       set(branches,{opacity:1-cut*.78});set(middle,{opacity:1-cut*.5});
       set(trace,{opacity:cut});set(exit,{opacity:1-cut});set(math,{opacity:.35+.65*Math.abs(2*cut-1)});
@@ -200,7 +200,7 @@ const buildPixelStudy=(()=>{
     }
     let last='';
     return ({v,n,run,play,cut,pulse,level})=>{
-      words(incoming,v);words(stored,n);words(equation,cut>.52?'Skipped':'255 − '+v);
+      words(incoming,v);words(stored,n);words(equation,cut>.52?localText('Skipped','Բաց թողնվեց'):'255 − '+v);
       set(byte,{fill:colorByte(n)});
       const frame=v+'-'+n+'-'+cut;
       if(last!==frame||run||pulse>0){
@@ -246,11 +246,11 @@ const buildPixelStudy=(()=>{
       draw({v,n,run,play,pulse,cut});
     }
     function describe(){
-      const result=split?'returns undefined and stores zero':'returns '+(255-target);
-      svg.setAttribute('aria-label','Red input '+target+'. The function '+result+'.');
+      const result=split?localText('returns undefined and stores zero','վերադարձնում է undefined և պահում զրո'):localText('returns ','վերադարձնում է ')+(255-target);
+      svg.setAttribute('aria-label',localText('Red input ','Կարմիր՝ ')+target+localText('. The function ','։ Ֆունկցիան ')+result+localText('.','։'));
       input.setAttribute('aria-valuetext',target+', '+result);
       code.classList.toggle('cut',split);
-      code.setAttribute('aria-label',split?'return, then a line break before the subtraction':'return 255 minus value');
+      code.setAttribute('aria-label',split?localText('return, then a line break before the subtraction','return-ից հետո տողադարձ է'):localText('return 255 minus value','վերադարձնել 255-ից value-ն հանելու արդյունքը'));
     }
     function finish(){
       cancelAnimationFrame(frame);frame=motionStart=splitStart=prevTime=pulse=0;
@@ -293,6 +293,7 @@ const buildPixelStudy=(()=>{
     describe();finish();
     return {
       get value(){return target},
+      refreshLanguage(){describe();if(!frame)paint()},
       setBreak(on){
         motionStart=0;input.value=target;split=on;oldCut=cut;
         splitStart=performance.now();pulse=1;describe();wake();

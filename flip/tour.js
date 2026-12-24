@@ -28,9 +28,9 @@
  function chapterGoals(){
    chapterFrames.forEach((frame,i)=>{
      const heading=frame.querySelector('h2');
-     const translated=!narrow.matches&&i===0&&courseLanguage.armenian;
-     const full=translated?'Ո՞վ է կատարում քո կոդը':story[i][1];
-     const ending=translated?'քո կոդը':headingEnds[i];
+     const translated=!narrow.matches&&courseLanguage.armenian;
+     const full=translated?hy.chapters[i].title.join(' '):story[i][1];
+     const ending=translated?hy.chapters[i].title[1]:headingEnds[i];
      if(narrow.matches||!full.endsWith(ending))heading.textContent=full;
      else{
        const accent=document.createElement('span');
@@ -38,7 +38,7 @@
        heading.replaceChildren(full.slice(0,-ending.length),accent);
      }
      frame.style.setProperty('--chapter-ink',tones[i]);
-     frame.querySelector('aside').firstChild.textContent=narrow.matches?summaries[i]:i===0?localText(goals[i],hy.goal):goals[i];
+     frame.querySelector('aside').firstChild.textContent=narrow.matches?summaries[i]:localText(goals[i],hy.chapters[i].goal);
    });
  }
  chapterGoals();
@@ -123,7 +123,7 @@
    title.innerHTML=k?'<h2 lang="'+(courseLanguage.armenian&&/[ա-ֆԱ-Ֆ]/.test(hy.names[n])?'hy':'en')+'" class="'+(names[n].length>=12?'long':'')+'">'+localText(names,hy.names)[n]+'</h2><p>'+localText(copy,hy.previews[n])+'</p>':localText(courseIntro,hy.intro);
    $('#sample').textContent=k===8?localText('Next · Chapter 01','Հաջորդը՝ գլուխ 01'):k?localText('Board ','Շերտ ')+pad(k)+' / 08':localText('Scroll to flip','Ոլորիր՝ բացելու համար');
    read.href='#chapter'+(n+1);
-   read.textContent=k===8?localText('Open playground','Playground · EN'):localText('Open chapter ','Բացել գլուխ ')+pad(n+1)+localText('',n?' · EN':'');
+   read.textContent=k===8?localText('Open playground','Բացել Playground-ը'):localText('Open chapter ','Բացել գլուխ ')+pad(n+1);
    nextLabel.textContent=k===0?localText('Flip the stack','Բացել շերտերը'):k===8?localText('Start reading','Սկսել կարդալ'):localText('Next layer','Հաջորդ շերտը');
    advance.setAttribute('aria-label',k===8?localText('Start chapter 01','Սկսել առաջին գլուխը'):localText('Next layer','Հաջորդ շերտը'));
    back.disabled=k===0;
@@ -249,6 +249,7 @@
    raf=requestAnimationFrame(move);
  }
  function manual(k){
+   if(chapterTurn.entering)return;
    if(k>8){
      if(raf){cancelAnimationFrame(raf);raf=0;pose(8)}
      chapterTurn.go('#chapter1',true);
@@ -291,15 +292,17 @@
  // Consume a trackpad's inertia as part of the same gesture, not new chapters.
  let lastWheel=-Infinity,direction=0,used=false,amount=0,priorTravel=0;
  addEventListener('wheel',event=>{
-   if(!acceptsInput()||event.ctrlKey||event.metaKey||event.defaultPrevented||drag)return;
+   if(!acceptsInput()||event.ctrlKey||event.metaKey||event.defaultPrevented)return;
+   if(drag){event.preventDefault();return}
    const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
    if(!delta)return;
    const dir=Math.sign(delta),gap=event.timeStamp-lastWheel;
    const travel=Math.abs(delta)*(event.deltaMode===0?1:30);
    // A long frame can spread one inertial tail across multiple events.
    // Allow a new push once the board settles, even after a short pause.
-   const fresh=gap>135||(used&&travel>Math.max(12,priorTravel*1.65))||
-     (gap>45&&travel>=36&&travel===priorTravel);
+   const coast=travel<priorTravel&&travel<32;
+   const fresh=gap>(coast?230:145)||(used&&travel>Math.max(12,priorTravel*1.65))||
+     (gap>45&&travel>=36&&Math.abs(travel-priorTravel)<1);
    if(dir!==direction||(!raf&&fresh)){
      amount=0;
      used=false;
@@ -307,7 +310,7 @@
    lastWheel=event.timeStamp;direction=dir;priorTravel=travel;
    if(!used&&target===0&&dir<0)return;
    event.preventDefault();
-   if(used||raf)return;
+   if(used||raf||!event.cancelable)return;
    if(scrollY>stackEntry.start+1&&dir<0){used=true;manual(8);return}
    amount+=travel;
    if(amount<26)return;
@@ -339,9 +342,10 @@
  for(const name of ['pointerup','pointercancel','lostpointercapture'])bench.addEventListener(name,release);
  addEventListener('keydown',e=>{
    if(chapterTurn.entering||!acceptsInput()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target.closest('input,select,textarea,[contenteditable]'))return;
-   const d=({ArrowUp:-1,ArrowLeft:-1,PageUp:-1,ArrowDown:1,ArrowRight:1,PageDown:1})[e.key];
+   if(e.key===' '&&e.target.closest('button,a'))return;
+   const d=({' ':e.shiftKey?-1:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1,ArrowDown:1,ArrowRight:1,PageDown:1})[e.key];
    if(!d||target===0&&d<0)return;
-   e.preventDefault();if(!e.repeat)manual(target+d);
+   e.preventDefault();if(!e.repeat&&!raf)manual(target+d);
  });
  strip.onclick=e=>{const b=e.target.closest('button');if(b)manual(Number(b.dataset.layer))};
  advance.onclick=()=>manual(target+1);

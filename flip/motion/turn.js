@@ -41,10 +41,10 @@ const chapterTurn=(()=>{
     spin?.cancel();
     // Add a local Z rotation to the live perspective and scroll pose.
     spin=rotor.animate([
-      {transform:'rotateZ('+(-direction*148)+'deg) scale(.89)'},
+      {transform:'rotateZ('+(-direction*(narrow.matches?148:68))+'deg) scale(.89)'},
       {transform:'rotateZ('+(direction*3)+'deg) scale(1.012)',offset:.79},
       {transform:'rotateZ(0deg) scale(1)'}
-    ],{duration:705,easing:'cubic-bezier(.22,.68,.28,1)',composite:'add'});
+    ],{duration:narrow.matches?705:730,easing:'cubic-bezier(.22,.68,.28,1)',composite:'add'});
   }
   function land(run){
     if(trip!==run||run.landed)return;
@@ -54,7 +54,7 @@ const chapterTurn=(()=>{
     const editor=document.body.classList.contains('coding');
     if(index===7||editor)routeStudio(true);
     if(index!==7&&!editor)dest.scrollIntoView({block:'start',behavior:'instant'});
-    const heading=[...dest.querySelectorAll('h2,h1')].find(el=>el.offsetWidth)||dest;
+    const heading=[...dest.querySelectorAll('h2,h1,h3')].find(el=>el.offsetWidth)||dest;
     heading.tabIndex=-1;
     heading.focus({preventScroll:true});
     // Resolve the new pose before the browser paints the destination.
@@ -81,7 +81,7 @@ const chapterTurn=(()=>{
       // The board already eases its own lift. Start moving immediately,
       // then bring the incoming chapter to rest with zero final velocity.
       const travel=t*(.75+t*(1.5-1.25*t));
-      scrollTo({top:from+(to-from)*travel,behavior:'instant'});
+      positionReader(from+(to-from)*travel);
       if(t<1){run.frame=requestAnimationFrame(step);return}
       landedAt=performance.now();
       if(!run.reverse)land(run);
@@ -98,7 +98,8 @@ const chapterTurn=(()=>{
     stop();
     const dest=document.getElementById(hash.slice(1));
     if(!dest)return;
-    const index=hash==='#cover'?-1:Number(hash.slice(8))-1;
+    const lesson=hash.match(/^#scene([1-7])-[1-4]$/);
+    const index=lesson?Number(lesson[1])-1:hash==='#cover'?-1:Number(hash.slice(8))-1;
     const inStudio=document.body.classList.contains('coding');
     const previous=inStudio?7:previousChapter??-1;
     const direction=index===previous?(dest.getBoundingClientRect().top>header.offsetHeight+10?1:-1):Math.sign(index-previous);
@@ -107,7 +108,7 @@ const chapterTurn=(()=>{
     if(frozen||document.hidden){land(run);trip=null;return}
     function arrive(){
       if(trip!==run)return;
-      if(index!==7)rotate(direction);
+      if(index!==7&&!lesson)rotate(direction);
     }
     if(document.startViewTransition){
       root.dataset.glide=direction===1?'down':'up';

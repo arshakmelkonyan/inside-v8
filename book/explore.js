@@ -90,7 +90,7 @@ function setReadingMode(e){
   level.value=e.target.value;
   modePicker.querySelector('[value="'+level.value+'"]').checked=true;
   if(geometry&&!geometry.coding){
-    const mid=scrollY+innerHeight*.46;
+    const mid=scrollY+(narrow.matches?innerHeight*.46:readingLine());
     const here=geometry.blocks.find(r=>r.top<=mid&&r.bottom>mid);
     if(here)levelAnchor={el:here.el,y:here.top-scrollY};
   }
@@ -144,19 +144,19 @@ const controls=modes.map((name,i)=>{
 });
 function render(){
  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
- $('#description').textContent=intro[mode];$('#meaning').textContent=help[mode];
+ $('#description').textContent=localText(intro,hy.inspector.intro)[mode];$('#meaning').textContent=localText(help,hy.inspector.help)[mode];
  const section=[3,3,4,5,6,1][mode];
- $('#revisit').href='#field'+section;$('#revisit').textContent='Revisit '+names[section-1]+' ↗';
+ $('#revisit').href='#field'+section;$('#revisit').textContent=localText('Revisit '+names[section-1],'Վերադառնալ դասին՝ '+hy.names[section-1])+' ↗';
  trace.replaceChildren();
  const src=editor.value,offset=+$('#position').value*4;
  if(mode===3||mode===5){
    const values=img=>'['+Array.from(img.data.slice(offset,offset+4)).join(', ')+']';
-   trace.textContent=mode===3?'640 × 400 × 4 = '+original.data.byteLength.toLocaleString('en-US')+' bytes per image\nInput buffer     '+original.data.buffer.byteLength+' bytes\nResult buffer    '+(processed?processed.data.buffer.byteLength+' bytes':'no result yet')+'\nByte offset      '+offset+'   →   '+values(original):
-    'READ    '+values(original)+'  RGBA\nCALL    pixel('+[...original.data.slice(offset,offset+3),offset/4%640,Math.floor(offset/2560)].join(', ')+')\nWRITE   '+(processed?values(processed):'Run the function to see the output.');
+   trace.textContent=mode===3?'640 × 400 × 4 = '+original.data.byteLength.toLocaleString('en-US')+localText(' bytes per image\nInput buffer     ',' բայթ մեկ նկարի համար\nՄուտքի buffer    ')+original.data.buffer.byteLength+localText(' bytes\nResult buffer    ',' բայթ\nԵլքի buffer      ')+(processed?processed.data.buffer.byteLength+localText(' bytes',' բայթ'):localText('no result yet','դեռ արդյունք չկա'))+localText('\nByte offset      ','\nԲայթի դիրքը      ')+offset+'   →   '+values(original):
+    'READ    '+values(original)+'  RGBA\nCALL    pixel('+[...original.data.slice(offset,offset+3),offset/4%640,Math.floor(offset/2560)].join(', ')+')\nWRITE   '+(processed?values(processed):localText('Run the function to see the output.','Գործարկիր ֆունկցիան՝ արդյունքը տեսնելու համար։'));
    return;
  }
  try{
-  if(src.length>30000)throw Error('Use fewer than 30,000 characters in the inspector.');
+  if(src.length>30000)throw Error(localText('Use fewer than 30,000 characters in the inspector.','Վերլուծության համար օգտագործիր 30 000-ից քիչ նիշ։'));
   const tokens=[],root=acorn.parse(src,{ecmaVersion:'latest',onToken:tokens});
   if(!mode){
     for(const t of tokens.slice(0,400)){
@@ -165,7 +165,7 @@ function render(){
      b.onclick=()=>{editor.focus();editor.setSelectionRange(t.start,t.end);editor.scrollIntoView({block:'center'})};
      trace.append(b);
     }
-    if(tokens.length>401)trace.append(' … first 400 tokens');
+    if(tokens.length>401)trace.append(localText(' … first 400 tokens',' … առաջին 400 token-ները'));
     return
   }
   const lines=[],operations=[],sites=[];
@@ -176,7 +176,7 @@ function render(){
     lines.push('  '.repeat(Math.min(depth,30))+edge+node.type+'  '+name);
     if(node.type==='Identifier'&&edge!=='id: '&&!edge.startsWith('params'))operations.push('READ '+node.name);
     if(node.type==='Literal')operations.push('LOAD '+node.raw);
-    if(node.type==='IfStatement')operations.push('IF  (branches shown in source order)');
+    if(node.type==='IfStatement')operations.push(localText('IF  (branches shown in source order)','IF  (ճյուղերը կոդի հերթականությամբ են)'));
     for(const [key,child] of Object.entries(node)){
       if(Array.isArray(child))child.forEach((x,j)=>walk(x,depth+1,key+'['+j+']: '));
       else if(child&&typeof child==='object')walk(child,depth+1,key+': ');
@@ -188,14 +188,15 @@ function render(){
   }
   walk(root,0,'');
   if(mode===4){
-    trace.textContent='Arithmetic and comparison sites\n'+(sites.join('\n')||'None found. The function may still perform calls or allocate objects.')+'\n\n'+(sites.length?'Suppose both operands at the first site are always numbers.\nA compiler could specialize that operation and check its inputs.\nA different type could require a more general path.':'Look for repeated work, such as building the returned array. An optimizer may eliminate a temporary allocation if it can prove the result never escapes.');
-  }else trace.textContent=(mode===1?lines:operations).join('\n')+(count>400?'\n… first 400 nodes':'')||'No supported operations yet.';
-  if(mode===2)$('#meaning').textContent='This sketch lists selected operations in tree order. It omits control flow and unsupported expressions. '+help[2];
- }catch(error){trace.textContent='Cannot inspect this source. '+error.message}
+    trace.textContent=localText('Arithmetic and comparison sites\n','Թվաբանական և համեմատման գործողություններ\n')+(sites.join('\n')||localText('None found. The function may still perform calls or allocate objects.','Այդպիսի գործողություններ չկան։ Ֆունկցիան կարող է կանչել այլ ֆունկցիաներ կամ ստեղծել օբյեկտներ։'))+'\n\n'+(sites.length?localText('Suppose both operands at the first site are always numbers.\nA compiler could specialize that operation and check its inputs.\nA different type could require a more general path.','Ենթադրենք՝ առաջին գործողության երկու արժեքներն էլ միշտ թվեր են։\nԿոմպիլյատորը կարող է պատրաստել հենց թվերի համար նախատեսված կոդ և ստուգել մուտքային արժեքները։\nԵթե տիպը փոխվի, գուցե անհրաժեշտ լինի ավելի ընդհանուր լուծում։'):localText('Look for repeated work, such as building the returned array. An optimizer may eliminate a temporary allocation if it can prove the result never escapes.','Տես՝ որ աշխատանքն է կրկնվում։ Օրինակ՝ ամեն կանչի ժամանակ նոր զանգված է ստեղծվում։ Եթե ժամանակավոր օբյեկտը երբեք դուրս չի գալիս ֆունկցիայից, կոմպիլյատորը կարող է խուսափել դրա համար հիշողություն հատկացնելուց։'));
+  }else trace.textContent=(mode===1?lines:operations).join('\n')+(count>400?localText('\n… first 400 nodes','\n… առաջին 400 հանգույցները'):'')||localText('No supported operations yet.','Աջակցվող գործողություններ դեռ չկան։');
+  if(mode===2)$('#meaning').textContent=localText('This sketch lists selected operations in tree order. It omits control flow and unsupported expressions. '+help[2],'Այստեղ գործողությունները ծառի հերթականությամբ են։ Ճյուղավորումները և չաջակցվող արտահայտությունները բաց ենք թողել։ '+hy.inspector.help[2]);
+ }catch(error){trace.textContent=localText('Cannot inspect this source. ','Չհաջողվեց վերլուծել կոդը։ ')+error.message}
 }
 let timer;
 function update(){clearTimeout(timer);timer=setTimeout(render,60)}
 new MutationObserver(update).observe($('#readout'),{subtree:true,childList:true,characterData:true});
+courseLanguage.onChange(render);
 editor.addEventListener('input',update);
 render();
 })();

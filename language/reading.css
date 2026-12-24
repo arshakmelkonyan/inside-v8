@@ -60,24 +60,43 @@
     font:600 clamp(14px,1.04vw,19px)/1.4 var(--sans);letter-spacing:.045em
   }
   #chapters .plate a.continue,.detail a{font:600 clamp(15px,1.12vw,21px)/1.55 var(--sans)}
-  #chapter1:lang(hy) .frame h2{font-size:min(4.13vw,9svh,94px);letter-spacing:-.025em;line-height:1.15}
-  #chapter1:lang(hy) .frame aside{font-size:clamp(17px,1.44vw,29px);line-height:1.62}
-  #chapter1:lang(hy) :is(.frame .eyebrow,.plate small,.detail small),#chapter1:lang(hy) article h3:before{
+  #chapters .chapter:lang(hy) .frame h2{font-size:min(4.13vw,9svh,94px);letter-spacing:-.025em;line-height:1.15}
+  #chapters .chapter:lang(hy) .frame aside{font-size:clamp(17px,1.44vw,29px);line-height:1.62}
+  #chapters .chapter:lang(hy) :is(.frame .eyebrow,.plate small,.detail small),#chapters .chapter:lang(hy) article h3:before{
     text-transform:none;letter-spacing:.005em
   }
-  #chapter1:lang(hy) .reading h3,#chapter1:lang(hy) .plate h3{font-size:clamp(32px,3.36vw,72px);line-height:1.17;letter-spacing:-.02em}
-  #chapter1:lang(hy) .plate h3{font-size:clamp(34px,3.57vw,76px)}
-  #chapter1:lang(hy) .reading p,#chapter1:lang(hy) .plate p,#study:lang(hy) #notes p{
+  #chapters .chapter:lang(hy) .reading h3,#chapters .chapter:lang(hy) .plate h3{font-size:clamp(32px,3.36vw,72px);line-height:1.17;letter-spacing:-.02em}
+  #chapters .chapter:lang(hy) .plate h3{font-size:clamp(34px,3.57vw,76px)}
+  #chapters .chapter:lang(hy) .reading p,#chapters .chapter:lang(hy) .plate p,#study:lang(hy) #notes p{
     font-size:clamp(17px,1.34vw,25px);line-height:1.69;letter-spacing:.003em
   }
-  #chapter1:lang(hy) .term:lang(en){font-weight:550;font-size:1.05em}
-  #chapter1:lang(hy) #architecture .route button{font:550 clamp(14px,1.16vw,21px)/1.35 var(--sans)}
-  #chapter1:lang(hy) #architecture .sheet small{font:500 clamp(13px,1.03vw,20px)/1.45 var(--sans)}
-  #chapter1:lang(hy) #architecture .sheet .route{margin-bottom:1.3em}
-  #chapter1:lang(hy) #architecture .sheet .route:last-child{margin-bottom:0}
-  #chapter1:lang(hy) #part strong{font-size:clamp(26px,2.15vw,42px)}
+  #chapters .chapter:lang(hy) .term:lang(en){font-weight:550;font-size:1.05em}
+  #chapters .chapter:lang(hy) #architecture .route button{font:550 clamp(14px,1.16vw,21px)/1.35 var(--sans)}
+  #chapters .chapter:lang(hy) #architecture .sheet small{font:500 clamp(13px,1.03vw,20px)/1.45 var(--sans)}
+  #chapters .chapter:lang(hy) #architecture .sheet .route{margin-bottom:1.3em}
+  #chapters .chapter:lang(hy) #architecture .sheet .route:last-child{margin-bottom:0}
+  #chapters .chapter:lang(hy) #part strong{font-size:clamp(26px,2.15vw,42px)}
   @media(max-height:660px){
     #chapters figure figcaption{font-size:15px;padding:9px 0}
     html[lang=hy] #tourText p{font-size:clamp(14px,2.48svh,16px);line-height:1.5}
+  }
+
+  .outcome:lang(hy):before{content:'Արդյունք';font-family:var(--sans)}
+  /* Match the Armenian text metrics in the editor, its results and the lesson sheets. */
+  #chapter8:lang(hy) :is(.lab h3,#inspector h3){font-size:clamp(29px,3.2vw,68px);line-height:1.23;letter-spacing:-.02em}
+  #chapter8:lang(hy) :is( .lab p,#studio p,#inspector p){line-height:1.66}
+  #chapter8:lang(hy) :is(.lab p,#inspector p){font-size:clamp(16px,1.22vw,23px)}
+  #chapter8:lang(hy) :is(#stageLabel,#inspector small){text-transform:none;letter-spacing:.01em}
+  #chapter8:lang(hy) :is(button,select,label,output,#inspectLink,#revisit){font-size:clamp(14px,1.05vw,19px);line-height:1.5}
+  #chapter8:lang(hy) :is(#trace,#operation,#readout,#log,#bytes){font-family:var(--mono);line-height:1.6}
+  #chapter8:lang(hy) :is(.tools,.actions){flex-wrap:wrap}
+  #chapters .chapter:lang(hy) :is(.art,.diagramLab) text:not(.math){font-family:var(--sans)}
+  #chapters .chapter:lang(hy) .sheet>small{text-transform:none;letter-spacing:.01em}
+  #chapters .chapter:lang(hy) :is(#memory,#decision){white-space:pre-wrap}
+  #chapters .chapter:lang(hy) .pixelControls label{font-size:clamp(14px,1.05vw,20px)}
+  #chapters .chapter:lang(hy) .sheet p{font-size:clamp(16px,1.24vw,23px);line-height:1.6}
+  @media(max-width:1160px){
+    html[lang=hy] #chapter8 .tools button,html[lang=hy] #chapter8 .lab button{padding-inline:9px}
+    html[lang=hy] #chapters .chapter figure .row button{font-size:13px}
   }
 }

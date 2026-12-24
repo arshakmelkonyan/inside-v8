@@ -51,6 +51,21 @@ const expandedArt=$('#study .art');
 expandedArt.insertAdjacentHTML('afterend',controlsHTML);
 let enlargedStudy;
 study.addEventListener('close',()=>{enlargedStudy?.destroy();enlargedStudy=null;expandedArt.replaceChildren()});
+function translatePicture(svg){
+  if(svg.localName==='canvas')svg.setAttribute('aria-label',localText('Mountain landscape at sunset','Լեռներ մայրամուտին'));
+  for(const el of svg.querySelectorAll('text')){
+    if(el.classList.contains('callCount')){
+      el.textContent=el.textContent.replace(/ (calls|կանչ)$/,localText(' calls',' կանչ'));
+    }else{
+      const en=el.dataset.english||el.textContent;
+      if(hy.diagram[en]){
+        el.dataset.english=en;
+        el.textContent=localText(en,hy.diagram[en]);
+      }
+    }
+  }
+}
+
 function connectFigure(section,c,figure,inlineIndex){
   const art=figure.querySelector('.art');
   const button=figure.querySelector('button');
@@ -66,6 +81,10 @@ function connectFigure(section,c,figure,inlineIndex){
     const target=c*4+current+delta;
     if(delta===1&&current===3){chapterTurn.go('#chapter'+(c+2));return}
     const id=target<0?'pixel-guide':'scene'+(Math.floor(target/4)+1)+'-'+(target%4+1);
+    if(!narrow.matches&&current===0&&delta<0&&c>0){
+      chapterTurn.go('#'+id);
+      return;
+    }
     const dest=document.getElementById(id);
     history.pushState(null,'','#'+id);
     dest.scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
@@ -93,6 +112,7 @@ function connectFigure(section,c,figure,inlineIndex){
       sceneMotion(copy,c,current,true)(1);
       if(c===3)copy.querySelector('.accumulator').textContent=[255,24,231,231][current];
     }
+    translatePicture(copy);
     $('#study-title').textContent=articles[current].querySelector('h3').textContent;
     $('#notes').replaceChildren(...[...articles[current].querySelectorAll('p')].map(p=>p.cloneNode(true)));
     study.querySelector('figcaption').textContent=caption.querySelector('span').textContent;
@@ -167,29 +187,17 @@ function connectFigure(section,c,figure,inlineIndex){
     // The timeline belongs to the chapter. Keep its dates mounted across steps.
     const svg=c===1&&existing?.querySelector('.history-track')?existing:
       bookMotion.replace(art,illustration(c,current,toggled),inlineIndex===undefined||seen);
-    if(c===0)translatePicture(svg);
     if(c===1)selectYear(svg,current);
     drawn=true;
     if(!controls.hidden){
       experiment=buildPixelStudy(svg,controls,current===3,Number(controls.querySelector('input').value),toggled);
     }
     if(svg.localName==='canvas')setupPhoto(svg);
+    translatePicture(svg);
   }
-  function translatePicture(svg){
-    if(svg.localName==='canvas')svg.setAttribute('aria-label',localText('Mountain landscape at sunset','Լեռներ մայրամուտին'));
-    for(const el of svg.querySelectorAll('text')){
-      if(el.classList.contains('callCount')){
-        el.textContent=el.textContent.replace(/ (calls|կանչ)$/,localText(' calls',' կանչ'));
-      }else{
-        const en=el.dataset.english||el.textContent;
-        if(hy.diagram[en]){
-          el.dataset.english=en;
-          el.textContent=localText(en,hy.diagram[en]);
-        }
-      }
-    }
-  }
-  if(c===0)figure.refreshLanguage=()=>{
+  figure.refreshLanguage=()=>{
+    controls.querySelector('label').firstChild.data=localText('Red input ','Կարմիր ');
+    controls.querySelector('input').setAttribute('aria-label',localText('Red input','Կարմիրի արժեքը'));
     prev.textContent=localText('Back','Հետ');
     figure.querySelector('.expand').textContent=localText('Expand','Բացել');
     replay.title=localText('Replay diagram','Կրկնել');
@@ -201,17 +209,20 @@ function connectFigure(section,c,figure,inlineIndex){
     describe();
     if(drawn&&art.firstElementChild){
       translatePicture(art.firstElementChild);
-      if(current===0)reveal();
+      experiment?.refreshLanguage();
+      if(c===0&&current===0)reveal();
     }
   };
   function describe(){
     const key=c+'-'+current;
-    const label=c===0?localText(captions[0],hy.captions)[current]:toggled&&alternate[key]||captions[c][current];
+    const label=courseLanguage.armenian
+      ? toggled&&hy.alternates[key]||(c?hy.chapters[c].scenes[current][4]:hy.captions[current])
+      : toggled&&alternate[key]||captions[c][current];
     caption.innerHTML='<span>'+label+'</span>';
-    if(seen)bookMotion.appear(caption,300,40);
+    if(seen)bookMotion.appear(caption,260,20);
     button.hidden=!switches[key];
-    if(!button.hidden)button.textContent=switches[key][+toggled];
-    next.textContent=c===0&&courseLanguage.armenian?(current===3?'Հաջորդ գլուխ · EN':'Առաջ'):(current===3?'Next chapter':'Next step');
+    if(!button.hidden)button.textContent=localText(switches,hy.actions)[key][+toggled];
+    next.textContent=courseLanguage.armenian?(current===3?'Հաջորդ գլուխ':'Առաջ'):(current===3?'Next chapter':'Next step');
     replay.hidden=c===0&&current===0;
     replay.disabled=!!(c===2&&current===3&&toggled);
   }
@@ -250,13 +261,18 @@ function connectFigure(section,c,figure,inlineIndex){
     };
   }
   return ({scenes,height,travelling},scroll)=>{
-    const center=scroll+height*.46;
+    // The reading line is halfway between the navbar and the bottom edge.
+    // A small dead band keeps a trackpad rebound from replaying both diagrams.
+    const center=scroll+readingLine(height);
+    const band=frozen?0:Math.min(16,height*.016);
     let index=0;
-    articles.forEach((a,i)=>{if(scenes.get(a).top<center)index=i});
+    articles.forEach((a,i)=>{
+      if(scenes.get(a).top<center+(i<=current?band:-band))index=i;
+    });
     if(current!==index){
       oldIndex=current;current=index;toggled=false;render();seen=false;
     }
-    if(!travelling&&!seen&&scenes.get(articles[0]).top<scroll+height*.99){seen=true;run()}
+    if(!travelling&&!seen&&scenes.get(articles[0]).top<scroll+height*.72){seen=true;run()}
   };
 }
 motionPreference.addEventListener('change',()=>{
@@ -293,7 +309,7 @@ function arrangeFigures(){
   });
 }
 arrangeFigures();
-courseLanguage.onChange(()=>chapters[0].querySelectorAll('figure').forEach(fig=>fig.refreshLanguage()));
+courseLanguage.onChange(()=>document.querySelectorAll('#chapters figure').forEach(fig=>fig.refreshLanguage()));
 narrow.addEventListener('change',()=>{arrangeFigures();invalidateLayout()});
 
 
@@ -306,10 +322,11 @@ function sceneMotion(art,c,k,expanded=false,previous=-1,repeat=false){
     return t=>dot.setAttribute('cy',62+t*303);
   }
   if(c===0&&k===3){
+    const format=new Intl.NumberFormat('en-US');
     const wipe=find('#wipe rect'),scan=find('#scan');
     const count=find('.callCount');
     return t=>{
-      count.textContent=Math.round(t*6220800).toLocaleString('en-US')+localText(' calls',' կանչ');
+      count.textContent=format.format(Math.round(t*6220800))+localText(' calls',' կանչ');
       wipe.setAttribute('width',50+t*536);
       scan.setAttribute('transform','translate('+t*536+' 0)');
     };
@@ -360,6 +377,9 @@ function sceneMotion(art,c,k,expanded=false,previous=-1,repeat=false){
   }
   return ()=>{};
 }
+function readingLine(height=innerHeight){
+  return (height+(geometry?.anchor??60))*.5;
+}
 const rail=$('#rail'),railLinks=[...rail.querySelectorAll('a')],locationLabel=$('#location'),meter=$('#meter');
 let previousChapter,lastOffset=0,afterFling;
 function sync(layout,scroll){
@@ -376,7 +396,7 @@ function sync(layout,scroll){
   for(let i=0;i<titles.length;i++){
     const top=titles[i].top;
     if(top>scroll+height)break;
-    if(top<scroll+height*.45)active=i;
+    if(top<scroll+(layout.mobile?height*.45:readingLine(height)))active=i;
     if(titles[i].bottom<=scroll+height && (!titles[i+1]||titles[i+1].top>scroll))views[i](layout,scroll);
   }
   if(previousChapter!==active||locationLabel.textContent==='08 / Playground'){
@@ -400,16 +420,18 @@ function inspect(){
   ctx.strokeStyle='black';ctx.lineWidth=4;ctx.strokeRect(x-6,y-6,13,13);
   ctx.strokeStyle='white';ctx.lineWidth=2;ctx.strokeRect(x-6,y-6,13,13);
   const rgba=image=>Array.from(image.data.slice(n*4,n*4+4)).join(', ');
-  $('#bytes').textContent=`Pixel (${x}, ${y})   ·   RGBA\nInput    ${rgba(source)}\nPreview  ${rgba(result)}`;
+  $('#bytes').textContent=`${localText("Pixel","Փիքսել")} (${x}, ${y})   ·   RGBA\n${localText("Input    ","Մուտք   ")}${rgba(source)}\n${localText("Preview  ","Արդյունք ")}${rgba(result)}`;
 }
+let labStatus;
 function update(message='Live preview. Apply to keep this change.'){
+  labStatus=message;
   const amount=Number($('#strength').value);
   const channels=$('#channels').value;
   result=source===original&&amount===100&&channels==='rgb'?negative:filter(source,amount/100,channels);
   $('#amount').textContent=amount+'%';
-  $('#operation').textContent=`// For each selected channel\nconst negative = 255 - value;\nconst mix = ${amount/100};\nconst next = value +\n  (negative - value) * mix;\n\n// Alpha stays unchanged.`;
-  $('#report').textContent=message;
-  $('#historySize').textContent=snapshots.length+' / 12 saved images · '+(snapshots.length*original.data.byteLength).toLocaleString('en-US')+' bytes';
+  $('#operation').textContent=`// ${localText("For each selected channel","Յուրաքանչյուր ընտրված ալիքի համար")}\nconst negative = 255 - value;\nconst mix = ${amount/100};\nconst next = value +\n  (negative - value) * mix;\n\n// ${localText("Alpha stays unchanged.","Alpha-ն չի փոխվում։")}`;
+  $('#report').textContent=localText(message,hy.messages[message]);
+  $('#historySize').textContent=snapshots.length+localText(' / 12 saved images · ',' / 12 պահված պատկեր · ')+(snapshots.length*original.data.byteLength).toLocaleString('en-US')+localText(' bytes',' բայթ');
   $('#undo').disabled=$('#clear').disabled=!snapshots.length;
   inspect();
 }
@@ -430,3 +452,5 @@ $('#undo').onclick=()=>{source=snapshots.pop();$('#strength').value=0;update('Re
 $('#reset').onclick=()=>{source=original;snapshots.length=0;$('#channels').value='rgb';$('#strength').value=0;update('Original restored. History cleared.')};
 $('#clear').onclick=()=>{snapshots.length=0;update('Undo copies released. The current image is still in use.')};
 update();
+
+courseLanguage.onChange(()=>update(labStatus));

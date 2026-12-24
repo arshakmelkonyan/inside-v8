@@ -181,33 +181,42 @@ function trackPosition(layout){
   const r=blocks[low];
   readingMark={el:r.el,coding,width,mobile,ratio:(top-r.top)/(r.height||1)};
 }
-let pending=false;
-function schedule(){
-  if(pending)return;
-  pending=true;
-  requestAnimationFrame(()=>{
-    pending=false;
-    const coding=document.body.classList.contains('coding');
-    if(narrow.matches && intro.style.opacity)intro.style.removeProperty('opacity');
-    if(!geometry||geometry.coding!==coding||geometry.width!==innerWidth||geometry.mobile!==narrow.matches){
-      geometry=measureBook(coding);
-    }
-    geometry.height=innerHeight;
-    if(!coding)geometry.travel=Math.max(1,geometry.pageHeight-geometry.height);
-    if(levelAnchor){
-      const r=geometry.scenes?.get(levelAnchor.el);
-      if(r)scrollTo({top:r.top-levelAnchor.y,behavior:'instant'});
-      levelAnchor=null;
-    }
-    trackPosition(geometry);
-    if(coding)return;
-    const scroll=scrollY;
-    direct(geometry,scroll);
-    sync(geometry,scroll);
-  });
+// Programmatic glides paint the same scroll sample as the document. Native
+// scroll notifications for that sample must not start a second animation.
+let pending=0,paintedAt=-1;
+function paintBook(){
+  pending=0;
+  const coding=document.body.classList.contains('coding');
+  if(narrow.matches && intro.style.opacity)intro.style.removeProperty('opacity');
+  if(!geometry||geometry.coding!==coding||geometry.width!==innerWidth||geometry.mobile!==narrow.matches){
+    geometry=measureBook(coding);
+  }
+  geometry.height=innerHeight;
+  if(!coding)geometry.travel=Math.max(1,geometry.pageHeight-geometry.height);
+  if(levelAnchor){
+    const r=geometry.blocks.find(block=>block.el===levelAnchor.el);
+    if(r)scrollTo({top:r.top-levelAnchor.y,behavior:'instant'});
+    levelAnchor=null;
+  }
+  trackPosition(geometry);
+  paintedAt=scrollY;
+  if(coding)return;
+  direct(geometry,paintedAt);
+  sync(geometry,paintedAt);
 }
+function positionReader(y){
+  scrollTo({top:y,behavior:'instant'});
+  if(pending)cancelAnimationFrame(pending);
+  paintBook();
+}
+function schedule(){
+  if(!pending)pending=requestAnimationFrame(paintBook);
+}
+addEventListener('scroll',()=>{
+  if(!geometry||scrollY!==paintedAt)schedule();
+},{passive:true});
 split.addEventListener('input',schedule);
 motionPreference.addEventListener('change',schedule);
-for(const event of ['scroll','hashchange','load'])addEventListener(event,schedule,{passive:true});
+for(const event of ['hashchange','load'])addEventListener(event,schedule,{passive:true});
 addEventListener('resize',schedule,{passive:true});
 schedule();
