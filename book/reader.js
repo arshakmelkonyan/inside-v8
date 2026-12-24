@@ -3,11 +3,12 @@ const glossarySheet=(()=>{
   const doc=document.documentElement, theme=$('#theme');
   function setTheme(light){
     doc.dataset.theme=light?'light':'dark';
-    theme.title=light?'Switch to dark mode':'Switch to light mode';
+    theme.title=light?localText('Switch to dark mode','Մուգ թեմա'):localText('Switch to light mode','Բաց թեմա');
     theme.setAttribute('aria-label',theme.title);
     $('meta[name="theme-color"]').content=light?'#d6d1c7':'#101112';
   }
   setTheme(doc.dataset.theme==='light');
+  courseLanguage.onChange(()=>setTheme(doc.dataset.theme==='light'));
   theme.onclick=()=>{
     setTheme(doc.dataset.theme!=='light');
     try{localStorage.setItem('insideV8Theme',doc.dataset.theme)}catch{}
@@ -204,7 +205,7 @@ const glossarySheet=(()=>{
   let opener=lookup;
   function updateResults(){
     const n=terms.querySelectorAll('.entry').length;
-    count.textContent=n+' '+(n===1?'term':'terms');
+    count.textContent=n+' '+localText(n===1?'term':'terms','եզրույթ');
     terms.scrollTop=0;
   }
   function openGlossary(trigger){
@@ -214,7 +215,7 @@ const glossarySheet=(()=>{
     toolsOpen(false);
     dict.classList.add('asSheet');
     done.textContent='×';
-    done.setAttribute('aria-label','Close glossary');
+    done.setAttribute('aria-label',localText('Close glossary','Փակել բառարանը'));
     searchBox.append(search);
     heading.insertBefore(count,done);
     holder.append(heading,searchBox,terms);

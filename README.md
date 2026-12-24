@@ -1,6 +1,8 @@
-# Inside V8 · Version 6 — Flip Stack
+# Inside V8 · Version 7 — Flip Stack
 
 Open [Inside-V8.html](Inside-V8.html) in a desktop browser. The course, artwork, fonts and animation are contained in the file and run offline.
+
+Use EN / ՀԱՅ in the desktop navbar to change languages. English is the default. Armenian covers the introduction, all eight previews, the first full chapter, and all 90 glossary definitions. Full lessons 2 through 8 remain in English. The preference is saved in this browser when local storage is available. The language files are in `language/` and the embedded Noto Armenian fonts and license are in `book/fonts/`.
 
 Select Flip the stack to reveal the first board. Next layer moves one board at a time. The eighth board offers two choices. Start reading takes you to Chapter 1 and Open playground goes straight to the editor. A forward swipe on the last board also starts Chapter 1.
 
@@ -10,6 +12,4 @@ The glossary contains 90 terms. Select an underlined word in a lesson or open Gl
 
 The stack is a visual guide to the chapters. It represents software concepts. Windows up to 900 pixels wide or 520 pixels high use the standard Version 4 cover. The system’s reduced-motion setting keeps the illustrations available without the 3D motion.
 
-Run `python3 build.py` to rebuild the two identical standalone HTML entry points, `Inside-V8.html` and `index.html`. The Version 4 course snapshot is in `book/shell.html` and the Flip Stack presentation layer is in `flip/`. No adjacent version folder is required.
-
-Earlier versions are preserved by Git tags; original design experiments remain under `Prototypes/` in the repository.
+Run `python3 build.py` to rebuild the standalone entry points `Inside-V8.html`, `index.html` and `book/shell.html`. The reader source is in `book/` and Flip Stack is in `flip/`. The build uses only files in this folder.

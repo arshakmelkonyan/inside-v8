@@ -103,7 +103,7 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="dictionary" aria-label
 const dict=$('#dictionary'),query=$('#searchTerms'),words=Object.keys(definitions).sort((a,b)=>a.localeCompare(b));
 function filter(){
  const key=query.value.trim().toLowerCase();
- $('#terms').innerHTML=words.filter(w=>(w+' '+definitions[w]).toLowerCase().includes(key)).sort((a,b)=>Number(b.toLowerCase()===key)-Number(a.toLowerCase()===key)).map(w=>'<div class="entry"><strong>'+w+'</strong>'+definitions[w]+'</div>').join('')||'<p>No entry found. Try a shorter word.</p>';
+ $('#terms').innerHTML=words.filter(w=>(w+' '+definitions[w]+localText('',' '+hy.terms[w])).toLowerCase().includes(key)).sort((a,b)=>Number(b.toLowerCase()===key)-Number(a.toLowerCase()===key)).map(w=>'<div class="entry"><strong>'+w+'</strong>'+localText(definitions[w],hy.terms[w])+'</div>').join('')||localText('<p>No entry found. Try a shorter word.</p>','<p>Ոչինչ չգտնվեց։ Փորձիր ավելի կարճ բառ։</p>');
  dict.scrollTop=0;
 }
 function show(word,trigger){query.value=word;filter();glossarySheet.open(trigger)}

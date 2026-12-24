@@ -15,17 +15,30 @@
 
  // The chapter opening gives a concrete task after the board previews it.
  const goals=[
-   'In this chapter, you’ll learn which part of a click Chrome handles and which part V8 runs.',
-   'In this chapter, you’ll compare how quickly different versions of V8 could start running a page.',
-   'In this chapter, you’ll learn how a line break after return can turn a photo black.',
-   'In this chapter, you’ll trace where Ignition saves 255 before it subtracts 24.',
-   'In this chapter, you’ll learn why editing a preview can change the original image.',
-   'In this chapter, you’ll test what happens when a filter gets “24” instead of the number 24.',
-   'In this chapter, you’ll follow the last link to a photo and learn when V8 can reuse its memory.'
+   'One click changes millions of pixels. Follow the click through Chrome and see where V8 takes over.',
+   'A page can load a dozen filters before you choose one. See how V8 decides which code to prepare first.',
+   'Move a single line of code and the entire photo turns black. Read the syntax tree to find out why.',
+   'Follow the red channel through four instructions. Where does Ignition keep 255 while it loads the value 24?',
+   'Change one pixel in a thumbnail. If the original changes too, where are the two images stored?',
+   'After thousands of numbers, your filter receives the text “24”. Find out what happens to the shortcut V8 learned.',
+   'You deleted a photo. Why is it still in memory? Follow the last reference back to your editing history.'
  ];
+ // Keep the accent phrase part of the heading for screen readers and selection.
+ const headingEnds=['your code?', 'mattered.', 'meaning.', 'runs code.', 'a call?', 'teaches V8.', 'data alive?'];
  function chapterGoals(){
    chapterFrames.forEach((frame,i)=>{
-     frame.querySelector('aside').firstChild.textContent=narrow.matches?summaries[i]:goals[i];
+     const heading=frame.querySelector('h2');
+     const translated=!narrow.matches&&i===0&&courseLanguage.armenian;
+     const full=translated?'Ո՞վ է կատարում քո կոդը':story[i][1];
+     const ending=translated?'քո կոդը':headingEnds[i];
+     if(narrow.matches||!full.endsWith(ending))heading.textContent=full;
+     else{
+       const accent=document.createElement('span');
+       accent.textContent=ending;
+       heading.replaceChildren(full.slice(0,-ending.length),accent);
+     }
+     frame.style.setProperty('--chapter-ink',tones[i]);
+     frame.querySelector('aside').firstChild.textContent=narrow.matches?summaries[i]:i===0?localText(goals[i],hy.goal):goals[i];
    });
  }
  chapterGoals();
@@ -86,19 +99,33 @@
  }
  let current=-1,step=0,boardSize=0,stageHeight=0,stageWidth=0;
  const courseIntro='<h1>Inside the<br><span>V8 engine.</span></h1><p>How does a click turn a photo into a negative? Flip through eight layers to follow the code from Chrome to the last pixel. At the end, you’ll write a filter of your own.</p>';
- function describe(k){
+ function relabelBoards(){
+   if(!boards.length)return;
+   const labels=localText(names,hy.names);
+   [...strip.children].forEach((button,i)=>{
+     button.lastChild.data=labels[i];
+     button.setAttribute('aria-label',localText('Preview chapter ','Նախադիտել գլուխ ')+(i+1)+', '+labels[i]);
+   });
+   for(const el of stack.querySelectorAll('.lessonFace text')){
+     const en=el.dataset.english||el.textContent;
+     if(!hy.boards[en])continue;
+     el.dataset.english=en;
+     el.textContent=localText(en,hy.boards[en]);
+   }
+ }
+ function describe(k,refresh=false){
    const n=Math.max(0,k-1),[,,tint,copy]=data[n];
-   const initial=current===-1;
+   const initial=current===-1||refresh;
    for(const el of title.children)el.getAnimations().forEach(a=>a.cancel());
    current=k;
    atlas.style.setProperty('--accent',tint);
-   $('#editionLine').textContent=k?'Chapter '+pad(k)+'  /  08':'JavaScript in motion';
-   title.innerHTML=k?'<h2 class="'+(names[n].length>=12?'long':'')+'">'+names[n]+'</h2><p>'+copy+'</p>':courseIntro;
-   $('#sample').textContent=k===8?'Next · Chapter 01':k?'Board '+pad(k)+' / 08':'Scroll to flip';
+   $('#editionLine').textContent=k?localText('Chapter ','Գլուխ ')+pad(k)+'  /  08':localText('JavaScript in motion','JavaScript-ը գործողության մեջ');
+   title.innerHTML=k?'<h2 lang="'+(courseLanguage.armenian&&/[ա-ֆԱ-Ֆ]/.test(hy.names[n])?'hy':'en')+'" class="'+(names[n].length>=12?'long':'')+'">'+localText(names,hy.names)[n]+'</h2><p>'+localText(copy,hy.previews[n])+'</p>':localText(courseIntro,hy.intro);
+   $('#sample').textContent=k===8?localText('Next · Chapter 01','Հաջորդը՝ գլուխ 01'):k?localText('Board ','Շերտ ')+pad(k)+' / 08':localText('Scroll to flip','Ոլորիր՝ բացելու համար');
    read.href='#chapter'+(n+1);
-   read.textContent=k===8?'Open playground':'Open chapter '+pad(n+1);
-   nextLabel.textContent=k===0?'Flip the stack':k===8?'Start reading':'Next layer';
-   advance.setAttribute('aria-label',k===8?'Start chapter 01':'Next layer');
+   read.textContent=k===8?localText('Open playground','Playground · EN'):localText('Open chapter ','Բացել գլուխ ')+pad(n+1)+localText('',n?' · EN':'');
+   nextLabel.textContent=k===0?localText('Flip the stack','Բացել շերտերը'):k===8?localText('Start reading','Սկսել կարդալ'):localText('Next layer','Հաջորդ շերտը');
+   advance.setAttribute('aria-label',k===8?localText('Start chapter 01','Սկսել առաջին գլուխը'):localText('Next layer','Հաջորդ շերտը'));
    back.disabled=k===0;
    [...strip.children].forEach((button,i)=>{
       if(i===k-1)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
@@ -246,7 +273,7 @@
      if(inside){cancelAnimationFrame(raf);raf=0;drag=null;wipe.hidden=true;lights?.remove()}
      inside=false;return;
    }
-   if(!boards.length)construct();
+   if(!boards.length){construct();relabelBoards()}
    const next=Math.min(8,Math.round(scrollY/step));
    if(!inside){inside=true;target=next;pose(next);updateWipe()}
    else if(!drag&&next!==target){animateTo(next,false)}
@@ -323,6 +350,11 @@
  addEventListener('resize',resize);
  addEventListener('hashchange',resize);
  motionPreference.addEventListener('change',()=>{if(inside){animateTo(target,false)}});
+ courseLanguage.onChange(()=>{
+   chapterGoals();
+   relabelBoards();
+   if(current>=0)describe(current,true);
+ });
  new ResizeObserver(resize).observe(atlas);
  check();
 })();

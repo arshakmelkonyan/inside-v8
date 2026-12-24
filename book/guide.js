@@ -30,8 +30,14 @@ function journey(){
  'V8 checks the structure of the function and prepares compact instructions called bytecode. An interpreter follows these instructions. Frequently used code may get its own machine instructions.',
  'The CPU executes machine code. It may be running the interpreter itself or instructions compiled for this function. Either way, doubling 6 gives 12.',
  host?'The function returns 12. Node.js can print it in a terminal using console.log.':'The function returns 12. Your script can put that value on the page, and Chrome draws the result.'];
+ function renderStep(){
+   const note=hy.journey[step];
+   $('#who').textContent=localText(notes[step],Array.isArray(note)?note[host]:note);
+   $('#pass').textContent=step===3?localText('Start again ↺','Կրկնել ↺'):localText('Follow the call →','Հետևիր կանչին →');
+ }
+ $('#journey').refreshLanguage=renderStep;
  $('#journey').replaceChildren();
- group('journey',[place+' →','V8 →','CPU →','12'],i=>{step=i;$('#who').textContent=notes[i];$('#pass').textContent=i===3?'Start again ↺':'Follow the call →'});
+ group('journey',[place+' →','V8 →','CPU →','12'],i=>{step=i;renderStep()});
 }
 group('host',['Chrome','Node.js'],i=>{host=i;journey()});
 $('#pass').onclick=()=>$('#journey').children[(step+1)%4].click();
@@ -52,6 +58,11 @@ const parts=[
  ['Heap','Storage for managed objects, such as the view of an image. Multiple functions can share an object through references.'],
  ['Garbage collector','Finds objects no longer reachable from live starting points and reclaims space. It operates throughout the program’s life.']
 ];
+let selectedPart=0;
+function displayPart(){
+ const [name,description]=localText(parts,hy.parts)[selectedPart];
+ $('#part').innerHTML='<strong>'+name+'</strong><p>'+description+'</p>';
+}
 field(1,'architecture','Read the engine map.',
  'Select a name to see its job. Read the first two rows in order. The three compilers are alternatives V8 can use as it learns about a function. A function can stay interpreted or skip tiers.</p><div id="part" aria-live="polite"></div><p>Memory supports every route. The rows are a simplified map, not a mandatory sequence.',
  ['Read the program','Prepare and interpret','Optional compilers · selected by V8','What the hardware runs','Memory · used throughout'].map((t,i)=>'<small>'+t+'</small><div class="route" id="path'+i+'"></div>').join(''),
@@ -61,7 +72,7 @@ field(1,'architecture','Read the engine map.',
  row.forEach((n,j)=>{
   if(j)dest.append(i===2||i===4?' · ':' → ');
   const b=document.createElement('button');b.textContent=parts[n][0];
-  b.onclick=()=>{document.querySelectorAll('#architecture .route button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));bookMotion.appear($('#part'));$('#part').innerHTML='<strong>'+parts[n][0]+'</strong><p>'+parts[n][1]+'</p>'};
+  b.onclick=()=>{document.querySelectorAll('#architecture .route button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));bookMotion.appear($('#part'));selectedPart=n;displayPart()};
   dest.append(b)
  })
 });
@@ -80,9 +91,10 @@ function paint(duration=0){
    const a=shown=to.map((v,i)=>Math.round(from[i]+(v-from[i])*bookMotion.smooth(t)));
    inputs.forEach((s,i)=>s.nextElementSibling.textContent=a[i]);
    $('#swatch div').style.background='rgba('+a.slice(0,3).join(',')+','+a[3]/255+')';
-   $('#rgba').textContent='RGBA ['+a.join(', ')+']   ·   Red in binary '+a[0].toString(2).padStart(8,'0');
+   $('#rgba').textContent='RGBA ['+a.join(', ')+']   ·   '+localText('Red in binary ','Կարմիրը երկուականով՝ ')+a[0].toString(2).padStart(8,'0');
  });
 }
+courseLanguage.onChange(()=>{$('#journey').refreshLanguage();displayPart();paint()});
 $('#sliders').oninput=()=>paint();
 $('#flip').onclick=()=>{inputs.slice(0,3).forEach(s=>s.value=255-s.value);paint(260)};
 $('#restore').onclick=()=>{inputs.forEach((s,i)=>s.value=base[i]);paint(260)};paint();

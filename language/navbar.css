@@ -1,0 +1,71 @@
+#languages{display:none}
+@media(min-width:901px) and (min-height:521px){
+  header{padding-inline:4.5vw;justify-content:start;border-radius:0 0 18px 18px;gap:1.7vw}
+  header .logo{font-size:17px;letter-spacing:.1em;gap:12px;white-space:nowrap}
+  header .logo i{width:25px;height:24px;background:repeating-linear-gradient(0deg,var(--fire) 0 5px,transparent 5px 9px)}
+  header #location{font:500 13px/1.25 var(--sans);letter-spacing:.01em;text-transform:none;border-left:1px solid var(--line);padding-inline-start:1.7vw}
+  .touring header #location{display:none}
+  header>div.toolsTop,#preferences{gap:clamp(16px,1.7vw,35px)}
+  header>div.toolsTop{margin-left:auto;white-space:nowrap}
+  header #readingMode{border-radius:9px;background:color-mix(in srgb,var(--paper) 4%,transparent);padding:2px;--mode:var(--highlight);--on-mode:var(--fire)}
+  header #readingMode:before{inset:2px auto 2px 2px;width:calc(50% - 2px);border-radius:7px}
+  header #readingMode label{height:30px;font:600 14px/1 var(--sans);padding:0 11px;gap:6px;border-radius:7px}
+  header #readingMode svg{width:15px;height:15px}
+  .advanced header #readingMode{--mode:color-mix(in srgb,var(--ice) 14%,var(--panel));--on-mode:var(--ice)}
+  [data-theme=light] .advanced header #readingMode{--on-mode:#fff9e9}
+  header #launch,header #lookup,header #menu{font:600 15px/1 var(--sans);color:var(--paper)}
+  header #launch:hover,header #lookup:hover,header #menu:hover{color:var(--fire)}
+  header #languages{display:flex;align-items:center;position:relative;padding-left:1.3vw;gap:1px}
+  #languages:before{content:"";height:20px;border-left:1px solid var(--line);position:absolute;left:0}
+  #languages button{font:600 13px/1 var(--sans);letter-spacing:.035em;color:var(--dim);min-width:34px;min-height:36px;padding-inline:6px;border-radius:7px}
+  #languages button[lang=hy]{font:700 12px/1 'Noto Sans Armenian',sans-serif}
+  #languages button[aria-pressed=true]{color:var(--fire)}
+  #languages button:hover{background:var(--control)}
+  #languages button[aria-pressed=false]:hover{color:var(--paper)}
+  #languages button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+  #languages button+button:before{content:'/';display:inline-block;color:var(--edge);margin:0 8px 0 -8px;font:400 13px var(--sans)}
+  header #theme{margin-inline:-.9vw -.5vw;width:37px;height:37px}
+  header #theme svg{width:19px;height:19px}
+  header #menu{height:36px;padding-inline:14px;border-radius:9px;gap:10px}
+  header #menu span{width:15px;transform:none;border-width:1.5px;height:7px}
+  @media(max-width:1300px){
+    header{padding-inline:3vw}header #location{display:none}
+    header>div.toolsTop,#preferences{gap:16px}
+  }
+  @media(max-width:1110px){
+    header #readingMode label{font-size:13px;padding:0 9px}
+    header #readingMode svg{display:none}
+    header #lookup,header #launch,header #menu{font-size:14px}
+    header>div.toolsTop,#preferences{gap:13px}
+    header .logo{font-size:15px}
+  }
+  :root[lang=hy]{--sans:'Source Sans 3','Noto Sans Armenian',sans-serif;--serif:'Source Serif 4','Noto Serif Armenian',serif;--mono:'Courier New','Noto Sans Armenian',monospace}
+  html[lang=hy] body{--mono:'Courier New','Noto Sans Armenian',monospace}
+  html[lang=hy] :is(#launch,#lookup,#menu,#readingMode label){font-size:13px}
+  html[lang=hy] :is(#editionLine,#sample,#railLabel,.eyebrow,.detail small,.plate small){letter-spacing:.015em;text-transform:none}
+  html[lang=hy] #editionLine{font:500 clamp(13px,1.1vw,20px)/1.45 var(--sans)}
+  html[lang=hy] #atlas #tourCopy h1{line-height:1.15;letter-spacing:-.025em;font-size:min(6.45vw,11.35svh)}
+  html[lang=hy] #atlas #tourCopy h2:lang(hy){font-size:min(5.65vw,10.3svh);line-height:1.17;letter-spacing:-.023em}
+  html[lang=hy] #tourText p{font-size:clamp(16px,min(1.46vw,2.67svh),28px);max-width:38vw;line-height:1.63}
+  html[lang=hy] #tourActions{gap:1.65vw}
+  html[lang=hy] #tourActions :is(a,button){font-size:clamp(13px,1.07vw,20px)}
+  html[lang=hy] #tourStrip{padding-inline:3vw}
+  html[lang=hy] #tourStrip button{font-size:clamp(12px,1.07vw,20px);padding-inline:.44vw;line-height:1.35}
+  html[lang=hy] #tourStrip button:before{left:.44vw;right:.44vw}
+  html[lang=hy] .lessonFace svg text{font-family:var(--sans)}
+  html[lang=hy] :is(#chapter1,#study,#dictionary,#directoryPanel) :is(h2,h3){letter-spacing:-.018em;line-height:1.18}
+  html[lang=hy] #chapter1 .sheet .route{flex-wrap:wrap;row-gap:7px}
+  html[lang=hy] #chapter1 :is(.sheet button,figure button,.sheet output,.sheet label){font-size:clamp(14px,1.06vw,20px)}
+  html[lang=hy] #chapter1 .channel{grid-template-columns:6.5em 1fr 3em}
+  html[lang=hy] #chapter1 figure .row button{padding-inline:.7vw}
+  html[lang=hy] #chapter1 .detail{font-size:clamp(15px,1.17vw,22px)}
+  html[lang=hy] #directory nav a{font-size:23px;line-height:1.25}
+  html[lang=hy] #directory nav a small{font-size:14px}
+  html[lang=hy] #railLabel{font-size:11px}
+  @media(max-width:1110px){
+    html[lang=hy] #atlas #tourActions :is(button,a){font-size:12px}
+    html[lang=hy] #tourStrip{padding-inline:1.6vw}
+    html[lang=hy] #tourStrip button{padding-inline:.25vw}
+    html[lang=hy] #chapter1 figure .row{gap:5px}
+  }
+}

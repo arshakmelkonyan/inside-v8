@@ -1,12 +1,24 @@
-"""Build a single offline desktop prototype using the local course as its reader."""
+"""Assemble the Version 7 desktop reader and embed both languages for offline use."""
 import json
+import runpy
+from base64 import b64encode
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
 here = root / "flip"
-source = root / "book" / "shell.html"
-page = source.read_text()
-book = source.parent
+book = root / "book"
+page = runpy.run_path(str(book / "assemble.py"))["reader_html"]
+language = root / "language"
+fonts = book / "fonts"
+style = "/* " + (fonts / "armenian-OFL.txt").read_text() + " */\n"
+for family, weight in [("Sans", 400), ("Sans", 700), ("Serif", 400)]:
+    name = "Noto" + family + "Armenian-" + ("Bold" if weight == 700 else "Regular")
+    data = b64encode((fonts / (name + ".ttf")).read_bytes()).decode("ascii")
+    style += ("@font-face{font-family:'Noto " + family + " Armenian';font-weight:" + str(weight)
+              + ";font-display:swap;src:url(data:font/ttf;base64," + data + ") format('truetype')}\n")
+style += (language / "navbar.css").read_text() + (language / "reading.css").read_text()
+scripts = "\n".join((language / name).read_text() for name in ("hy.js", "terms.js", "language.js"))
+page = page.replace("const story = [", scripts + "\nconst story = [", 1)
 
 # Import the Version 4 controls, glossary and theme, but keep the prototype's
 # independent chapter switch, wheel handling and chapter heights.
@@ -59,5 +71,7 @@ page = page.replace("A JavaScript story · Version 4", "Flip Stack")
 page = page.replace("</style>", (here / "tour.css").read_text() + "\n</style>")
 page = page.replace('<section id="cover">', '<section id="cover">' + (here / "tour.html").read_text())
 page = page.replace('</script></body>', '\n' + (here / "tour.js").read_text().replace("/* reverse faces */", (here / "plates.js").read_text()) + '\n</script></body>')
-for name in ("Inside-V8.html", "index.html"):
+page = page.replace("</style>", style + "\n</style>")
+page = page.replace("</script></body>", (language / "switch.js").read_text() + "\n</script></body>")
+for name in ("Inside-V8.html", "index.html", "book/shell.html"):
     (root / name).write_text(page)

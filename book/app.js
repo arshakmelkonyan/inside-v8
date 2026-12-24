@@ -20,7 +20,7 @@ $('#chapters').innerHTML=story.map(([name,title,url,steps],i)=>`
 <section class="chapter" id="chapter${i+1}">
 <div class="title"><div class="frame"><div><div class="eyebrow">${pad(i+1)} / ${name}</div><h2>${title}</h2></div><div class="chipWindow" aria-hidden="true"></div><aside>${summaries[i]}<a href="#field${i+1}">Explore this chapter</a></aside></div></div>
 <div class="spread"><figure><div class="art"></div><figcaption></figcaption><label class="compare" hidden>Original <input type="range" min="0" max="100" value="50" aria-label="Negative coverage"> Negative</label><div class="row"><button hidden></button><button class="prev">Back</button><button class="next">Next</button><button class="expand">Expand</button></div></figure>
-<div>${steps.map(([heading,a,b],j)=>`<article id="scene${i+1}-${j+1}"><div class="reading"><h3 data-part="${pad(i+1)} / ${name} · ${j+1} of 4">${heading}</h3><p>${a}</p><p>${b}</p>${j===3?`<a href="https://v8.dev/${url}" target="_blank" rel="noopener">Further reading · V8 team</a>`:''}</div></article>`).join('')}</div></div></section>`).join('');
+<div>${steps.map(([heading,a,b],j)=>`<article id="scene${i+1}-${j+1}"><div class="reading"><h3 data-part="${pad(i+1)} / ${name}">${heading}</h3><p>${a}</p><p>${b}</p>${j===3?`<a href="https://v8.dev/${url}" target="_blank" rel="noopener">Further reading · V8 team</a>`:''}</div></article>`).join('')}</div></div></section>`).join('');
 const chapters=[...document.querySelectorAll('.chapter')];
 const captions=[
 ['Drag across the landscape to compare its colors.','Chrome receives your click. V8 runs the code that changes the pixels.','The loop changes red, green and blue, then skips the opacity byte.','Each of the 2,073,600 pixels needs three color changes.'],
@@ -93,7 +93,7 @@ function connectFigure(section,c,figure,inlineIndex){
       sceneMotion(copy,c,current,true)(1);
       if(c===3)copy.querySelector('.accumulator').textContent=[255,24,231,231][current];
     }
-    $('#study-title').textContent=story[c][3][current][0];
+    $('#study-title').textContent=articles[current].querySelector('h3').textContent;
     $('#notes').replaceChildren(...[...articles[current].querySelectorAll('p')].map(p=>p.cloneNode(true)));
     study.querySelector('figcaption').textContent=caption.querySelector('span').textContent;
     expandedArt.classList.remove('zoomed');
@@ -111,8 +111,8 @@ function connectFigure(section,c,figure,inlineIndex){
     ctx.putImageData(original,0,0);
     if(x>0)ctx.putImageData(negative,0,0,0,0,x,400);
     ctx.fillStyle='#fff';ctx.fillRect(x,0,2,400);
-    caption.querySelector('span').textContent=slider.value+'% inverted. Drag to compare.';
-    button.textContent=x===640?'Show original':'Show negative';
+    caption.querySelector('span').textContent=slider.value+localText('% inverted. Drag to compare.','% նեգատիվ։ Քաշիր գիծը՝ համեմատելու համար։');
+    button.textContent=x===640?localText('Show original','Բնօրինակ'):localText('Show negative','Նեգատիվ');
   }
   function slidePhoto(to){
     const from=slider.valueAsNumber;
@@ -167,6 +167,7 @@ function connectFigure(section,c,figure,inlineIndex){
     // The timeline belongs to the chapter. Keep its dates mounted across steps.
     const svg=c===1&&existing?.querySelector('.history-track')?existing:
       bookMotion.replace(art,illustration(c,current,toggled),inlineIndex===undefined||seen);
+    if(c===0)translatePicture(svg);
     if(c===1)selectYear(svg,current);
     drawn=true;
     if(!controls.hidden){
@@ -174,14 +175,43 @@ function connectFigure(section,c,figure,inlineIndex){
     }
     if(svg.localName==='canvas')setupPhoto(svg);
   }
+  function translatePicture(svg){
+    if(svg.localName==='canvas')svg.setAttribute('aria-label',localText('Mountain landscape at sunset','Լեռներ մայրամուտին'));
+    for(const el of svg.querySelectorAll('text')){
+      if(el.classList.contains('callCount')){
+        el.textContent=el.textContent.replace(/ (calls|կանչ)$/,localText(' calls',' կանչ'));
+      }else{
+        const en=el.dataset.english||el.textContent;
+        if(hy.diagram[en]){
+          el.dataset.english=en;
+          el.textContent=localText(en,hy.diagram[en]);
+        }
+      }
+    }
+  }
+  if(c===0)figure.refreshLanguage=()=>{
+    prev.textContent=localText('Back','Հետ');
+    figure.querySelector('.expand').textContent=localText('Expand','Բացել');
+    replay.title=localText('Replay diagram','Կրկնել');
+    replay.setAttribute('aria-label',replay.title);
+    compare.firstChild.data=localText('Original ','Բնօրինակ ');
+    compare.lastChild.data=localText(' Negative',' Նեգատիվ');
+    slider.setAttribute('aria-label',localText('Negative coverage','Նեգատիվի բաժինը'));
+    if(current<0)return;
+    describe();
+    if(drawn&&art.firstElementChild){
+      translatePicture(art.firstElementChild);
+      if(current===0)reveal();
+    }
+  };
   function describe(){
     const key=c+'-'+current;
-    const label=toggled&&alternate[key]||captions[c][current];
-    caption.innerHTML='<span>'+label+'</span><b>'+pad(current+1)+' / 04</b>';
+    const label=c===0?localText(captions[0],hy.captions)[current]:toggled&&alternate[key]||captions[c][current];
+    caption.innerHTML='<span>'+label+'</span>';
     if(seen)bookMotion.appear(caption,300,40);
     button.hidden=!switches[key];
     if(!button.hidden)button.textContent=switches[key][+toggled];
-    next.textContent=current===3?'Next chapter':'Next step';
+    next.textContent=c===0&&courseLanguage.armenian?(current===3?'Հաջորդ գլուխ · EN':'Առաջ'):(current===3?'Next chapter':'Next step');
     replay.hidden=c===0&&current===0;
     replay.disabled=!!(c===2&&current===3&&toggled);
   }
@@ -263,6 +293,7 @@ function arrangeFigures(){
   });
 }
 arrangeFigures();
+courseLanguage.onChange(()=>chapters[0].querySelectorAll('figure').forEach(fig=>fig.refreshLanguage()));
 narrow.addEventListener('change',()=>{arrangeFigures();invalidateLayout()});
 
 
@@ -278,7 +309,7 @@ function sceneMotion(art,c,k,expanded=false,previous=-1,repeat=false){
     const wipe=find('#wipe rect'),scan=find('#scan');
     const count=find('.callCount');
     return t=>{
-      count.textContent=Math.round(t*6220800).toLocaleString('en-US')+' calls';
+      count.textContent=Math.round(t*6220800).toLocaleString('en-US')+localText(' calls',' կանչ');
       wipe.setAttribute('width',50+t*536);
       scan.setAttribute('transform','translate('+t*536+' 0)');
     };
@@ -353,7 +384,7 @@ function sync(layout,scroll){
     railLinks.forEach((a,i)=>{
       if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
     });
-    locationLabel.textContent=active<0?'Introduction':pad(active+1)+' / '+names[active];
+    locationLabel.textContent=active<0?localText('Introduction','Ներածություն'):pad(active+1)+' / '+localText(names,hy.names)[active];
     rail.classList.toggle('readingNow',active>=0);
   }
   meter.style.transform='scaleX('+clamp(scroll/travel)+')';

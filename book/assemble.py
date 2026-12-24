@@ -19,5 +19,4 @@ shell = shell.replace("</style>", "\n".join((folder / name).read_text() for name
 scripts = "\n".join((folder / file).read_text() for file in ("vendor/acorn.js", "story.js", "art.js", "motion.js", "pixel.js", "app.js", "studio.js", "model.js", "activities.js", "guide.js", "explore.js", "turn.js", "reader.js", "scroll.js"))
 if shell.count("/* scripts */") != 1:
     raise ValueError("Expected one script placeholder in shell.html.in")
-for filename in ("Inside-V8.html", "index.html", "book/shell.html"):
-    (folder.parent / filename).write_text(shell.replace("/* scripts */", scripts), encoding="utf-8")
+reader_html = shell.replace("/* scripts */", scripts)
