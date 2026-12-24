@@ -1,10 +1,35 @@
 // Join the two visible screens for a short scroll. No passing lesson has to render.
 const chapterTurn=(()=>{
   const root=document.documentElement;
-  let trip=null,spin=null;
+  let trip=null,spin=null,lastInput=-Infinity,lastDelta=0,landedAt=-Infinity;
+  // The same flick that starts a transition must not move the destination.
+  // Once the trackpad rests, the next gesture works normally.
+  addEventListener('wheel',e=>{
+    if(narrow.matches||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+    if(!trip){
+      // Only absorb an existing tail. A fresh swipe can start on arrival.
+      // Use the event's original timestamp. A busy frame can deliver
+      // a wheel event after the animation even though it began during it.
+      const gap=e.timeStamp-lastInput;
+      const fading=delta*lastDelta>0&&Math.abs(delta)<Math.abs(lastDelta);
+      const renewed=Math.abs(delta)>Math.max(12,Math.abs(lastDelta)*1.65);
+      const rolling=!fading&&Math.abs(delta)>=24&&e.timeStamp-landedAt>160;
+      if(e.timeStamp>landedAt&&(gap>(fading?210:115)||delta*lastDelta<=0||renewed||rolling)){
+        lastInput=-Infinity;
+        return;
+      }
+    }
+    if(document.querySelector('dialog[open]'))return;
+    lastInput=e.timeStamp;
+    lastDelta=delta;
+    if(e.cancelable)e.preventDefault();
+    e.stopImmediatePropagation();
+  },{capture:true,passive:false});
   function stop(){
     const old=trip;
     trip=null;
+    if(old?.frame)cancelAnimationFrame(old.frame);
     old?.view?.skipTransition();
     old?.slide?.cancel();
     spin?.cancel();
@@ -44,7 +69,32 @@ const chapterTurn=(()=>{
     }
     schedule();
   }
-  function go(hash){
+  function slideStack(run){
+    const start=performance.now(),from=scrollY;
+    const to=run.reverse?stackEntry.start:stackEntry.end;
+    // Save the departure position before the first animation frame.
+    if(run.reverse)history.replaceState(null,'','#cover');
+    else if(location.hash!==run.hash)history.pushState(null,'',run.hash);
+    function step(now){
+      if(trip!==run)return;
+      const t=frozen||document.hidden?1:clamp((now-start)/1100);
+      // The board already eases its own lift. Start moving immediately,
+      // then bring the incoming chapter to rest with zero final velocity.
+      const travel=t*(.75+t*(1.5-1.25*t));
+      scrollTo({top:from+(to-from)*travel,behavior:'instant'});
+      if(t<1){run.frame=requestAnimationFrame(step);return}
+      landedAt=performance.now();
+      if(!run.reverse)land(run);
+      else $('#flipNext').focus({preventScroll:true});
+      trip=null;
+    }
+    run.frame=requestAnimationFrame(step);
+  }
+  function backToStack(){
+    stop();
+    slideStack(trip={reverse:true});
+  }
+  function go(hash,fromStack=false){
     stop();
     const dest=document.getElementById(hash.slice(1));
     if(!dest)return;
@@ -53,6 +103,7 @@ const chapterTurn=(()=>{
     const previous=inStudio?7:previousChapter??-1;
     const direction=index===previous?(dest.getBoundingClientRect().top>header.offsetHeight+10?1:-1):Math.sign(index-previous);
     const run=trip={hash,dest,index,landed:false};
+    if(fromStack&&!narrow.matches){slideStack(run);return}
     if(frozen||document.hidden){land(run);trip=null;return}
     function arrive(){
       if(trip!==run)return;
@@ -63,27 +114,34 @@ const chapterTurn=(()=>{
       const view=run.view=document.startViewTransition(()=>land(run));
       view.ready.then(arrive,()=>{if(trip===run){land(run);arrive()}});
       view.finished.then(()=>{
-        if(trip===run){root.removeAttribute('data-glide');trip=null}
+        if(trip===run){root.removeAttribute('data-glide');landedAt=performance.now();trip=null}
       },()=>{if(trip===run){land(run);stop()}});
     }else{
       land(run);
       const screen=chapterFrames[index]||(index===7?$('#studio'):dest);
-      if(screen.animate)run.slide=screen.animate([{translate:'0 '+direction*36+'vh'},{translate:'0 0'}],
-        {duration:270,easing:'cubic-bezier(.15,.8,.25,1)'});
+      if(screen.animate)run.slide=screen.animate([{translate:'0 '+direction*(narrow.matches?36:6)+'vh',opacity:narrow.matches?1:0},{translate:'0 0',opacity:1}],
+        {duration:narrow.matches?270:480,easing:'cubic-bezier(.15,.8,.25,1)'});
       arrive();
+      trip=null;
     }
   }
-  for(const type of ['touchmove','wheel','popstate','hashchange','orientationchange']){
+  for(const type of ['touchmove','popstate','hashchange','orientationchange']){
     addEventListener(type,stop,{passive:true});
   }
+  addEventListener('wheel',()=>{if(narrow.matches)stop()},{passive:true});
   addEventListener('keydown',e=>{
+    if(trip?.frame&&['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)){
+      e.preventDefault();return;
+    }
     if(['Escape','PageDown','PageUp','Home','End','Tab',' '].includes(e.key))stop();
   });
   function finish(){
-    if(trip)land(trip);
+    if(trip?.reverse)scrollTo({top:stackEntry.start,behavior:"instant"});
+    else if(trip)land(trip);
     stop();
   }
   motionPreference.addEventListener('change',finish);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
-  return {go,stop};
+  addEventListener('resize',()=>{if(trip?.frame)finish()});
+  return {go,stop,backToStack,get entering(){return !!trip?.frame}};
 })();

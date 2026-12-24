@@ -1309,7 +1309,7 @@ html #dictionary.asSheet{
   [data-theme=light] #tourStrip{background:#dde6df}
   [data-theme=light] #tourStrip button:hover{background:#bfd6d3}
   [data-theme=light] #tourStrip button:before{background:var(--page-accent)}
-  [data-theme=light] #playTour{
+  [data-theme=light] #flipNext{
     background:var(--fire);color:var(--action-text);box-shadow:0 3px 0 #6f32152b
   }
   [data-theme=light] #workbench:before{opacity:.38}
@@ -1330,7 +1330,7 @@ html #dictionary.asSheet{
   #atlas #tourCopy h1 span{color:var(--page-accent)}
   #atlas #tourCopy h2{font-size:min(6.55vw,12.5svh);letter-spacing:-.052em}
   #atlas #tourCopy h2.long{font-size:min(5.67vw,11.5svh)}
-  #tourText p{font:400 clamp(17px,min(1.55vw,2.75svh),30px)/1.52 var(--sans);max-width:36ch;color:var(--muted);margin:0;text-wrap:pretty}
+  #tourText p{font:400 clamp(17px,min(1.55vw,2.75svh),30px)/1.52 var(--sans);max-width:min(41ch,38vw);color:var(--muted);margin:0;text-wrap:pretty}
   #tourActions{display:flex;align-items:center;gap:clamp(20px,2.2vw,58px);margin-top:4.3svh;flex-wrap:wrap}
   #tourActions a,#tourActions button{font:600 clamp(15px,1.18vw,22px) var(--sans);border-radius:7px}
   #workbench{position:relative;min-height:0;perspective:1800px;align-self:stretch;--center:46%}
@@ -1398,12 +1398,9 @@ html #dictionary.asSheet{
     background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 25%,transparent),transparent 87%),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--accent) 14%,transparent) 20px 21px);
     mask-image:linear-gradient(0deg,transparent,#000 19%,#000 62%,transparent);clip-path:polygon(0 0,100% 0,63% 100%,37% 100%)}
   #tourActions{flex-wrap:nowrap;gap:clamp(18px,2vw,42px)}
-  #playTour{display:flex;align-items:center;justify-content:center;gap:.65em;background:var(--accent);color:#171818;min-width:8.8em;position:relative;overflow:hidden;white-space:nowrap;border:0;padding:.91em 1.33em;transition:translate .2s}
-  #playTour:hover{translate:0 -2px}
-  #playTour svg{width:1em;height:1em;fill:currentColor}
-  #playTour:after{content:'';position:absolute;inset:auto 0 0;height:4px;background:currentColor;opacity:.72;transform-origin:left;transform:scaleX(0)}
-  #playTour.timing:after{animation:read-clock 5.4s linear forwards}
-  @keyframes read-clock{to{transform:scaleX(1)}}
+  #flipNext{display:flex;align-items:center;justify-content:center;gap:.65em;background:var(--accent);color:#171818;min-width:8.8em;position:relative;overflow:hidden;white-space:nowrap;border:0;padding:.91em 1.33em;transition:translate .2s}
+  #flipNext:hover{translate:0 -2px}
+  #flipNext svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   #readLayer{padding:.72em 0;white-space:nowrap;border:0;color:var(--paper);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--edge)}
   #readLayer:hover{color:var(--page-accent);text-decoration-color:currentColor}
   #readLayer:after{content:' ↗';font:1em Arial}
@@ -1421,7 +1418,7 @@ html #dictionary.asSheet{
   @keyframes part-in{from{opacity:0;translate:0 7px}}
   .showing .filterCut{animation:compare-filter 1.3s .2s cubic-bezier(.4,0,.2,1) backwards}
   @keyframes compare-filter{from{transform:translateX(-152px)}to{transform:translateX(0)}}
-  @media(max-width:1100px){#tourActions{gap:17px}#playTour{min-width:8em;padding-inline:.95em}}
+  @media(max-width:1100px){#tourActions{gap:17px}#flipNext{min-width:8em;padding-inline:.95em}}
   @media(max-height:650px){#deckControl{bottom:2%}#tourActions{margin-top:3.4svh}}
   @media(prefers-reduced-motion:reduce){.lessonFace:after{display:none}}
 }
@@ -1431,6 +1428,38 @@ html #dictionary.asSheet{
 #wipeControl::-moz-range-track{background:transparent}
 #wipeControl:focus-visible{outline-offset:5px}
 #wipeControl[hidden]{display:none}
+
+@media(min-width:901px) and (min-height:521px){
+  body.touring.joining #stage{visibility:visible}
+  body.touring.joining #stage .lights{display:block}
+  body.joining #atlas{pointer-events:none;opacity:var(--surface-out)}
+  body.joining #tourCopy{opacity:var(--copy-out);translate:0 var(--copy-y)}
+  body.joining :is(#tourStrip,#deckControl,#ruler,#calibration,#rays){opacity:var(--copy-out)!important}
+  body.joining #planes .circuitBoard:nth-child(8){translate:var(--card-x) var(--card-y);rotate:var(--card-turn)}
+  /* Fading the 3D parent would flatten the back of the board. */
+  body.joining #planes .circuitBoard:nth-child(8) .lessonFace{opacity:var(--card-out)}
+  body.joining #planes .circuitBoard:last-child > *,
+  body.joining #planes .circuitBoard:last-child:before,
+  body.joining #planes .circuitBoard:last-child:after{opacity:var(--base-out)}
+  @media(max-width:1050px),(max-height:660px){
+    #tourText p{font-size:clamp(15px,2.45svh,17px);line-height:1.4;max-width:39vw}
+    #atlas #tourCopy h1,#atlas #tourCopy h2{margin-block:2.3svh}
+    #tourActions{gap:14px;margin-top:2.8svh}
+    #tourActions :is(button,a){font-size:14px}
+  }
+  /* Switch just the two pages. Keep the header and chapter rail stationary. */
+  html[data-glide]::view-transition-old(root),html[data-glide]::view-transition-new(root){
+    animation-duration:480ms;animation-timing-function:cubic-bezier(.3,0,.22,1)
+  }
+  html[data-glide]::view-transition-old(root){animation-name:page-leave}
+  html[data-glide]::view-transition-new(root){animation-name:page-arrive}
+  html[data-glide=up]::view-transition-old(root){animation-name:page-leave-up}
+  html[data-glide=up]::view-transition-new(root){animation-name:page-arrive-up}
+  @keyframes page-leave{60%,to{opacity:0;transform:translateY(-4vh)}}
+  @keyframes page-arrive{from,12%{opacity:0;transform:translateY(5vh)}}
+  @keyframes page-leave-up{60%,to{opacity:0;transform:translateY(4vh)}}
+  @keyframes page-arrive-up{from,12%{opacity:0;transform:translateY(-5vh)}}
+}
 
 </style>
 <body>
@@ -1474,7 +1503,7 @@ html #dictionary.asSheet{
       <div id="editionLine"></div>
       <div id="tourText" aria-live="polite" aria-atomic="true"></div>
       <div id="tourActions">
-        <button id="playTour" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg><span>Play tour</span></button>
+        <button id="flipNext" type="button"><span>Flip the stack</span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m2 7 9-4.5L20 7l-9 4.5L2 7Zm0 4 9 4.5 9-4.5M2 15l9 4.5 9-4.5"/></svg></button>
         <a id="readLayer" href="#chapter1">Open chapter 01</a>
       </div>
     </div>
@@ -9148,6 +9177,58 @@ $('#stepPixel').onclick=()=>{
 };
 loadExample();
 
+// Both the departing board and the reader use the same scroll coordinate.
+// Reverse scrolling or dragging the scrollbar retraces the same path.
+const stackEntry=(()=>{
+  let start=0,end=0,base=0,scale=0,last=0;
+  const atlas=$('#atlas');
+  function measure(boardStep,coverHeight,barHeight,benchHeight,boardWidth){
+    start=Math.round(boardStep*8);
+    end=coverHeight-barHeight;
+    base=barHeight+benchHeight*.762;
+    scale=Math.min(boardWidth*.375,benchHeight*.208);
+  }
+  function progress(y){
+    return end>start?clamp((y-start)/(end-start)):0;
+  }
+  function scene(y,enabled){
+    const p=enabled?progress(y):0;
+    const active=p>0&&y<end-1;
+    if(!active){
+      if(last)document.body.classList.remove('joining');
+      last=0;
+      return false;
+    }
+    if(!last)document.body.classList.add('joining');
+    if(p===last)return true;
+    last=p;
+    const lift=ease(p/.42),card=ease(p/.38);
+    const set=(name,value)=>atlas.style.setProperty(name,value);
+    set('--surface-out',1-ease((p-.22)/.35));
+    set('--copy-out',1-lift);
+    set('--copy-y',-8*lift+'vh');
+    set('--card-x',card*21+'vw');
+    set('--card-y',-card*22+'vh');
+    set('--card-turn',card*15+'deg');
+    set('--card-out',1-card);
+    set('--base-out',1-ease(p/.23));
+    return true;
+  }
+  function model(y,layout){
+    const p=progress(y),t=ease((p-.05)/.95);
+    const {width,height,anchor,rotorWidth}=layout;
+    return {
+      visible:ease(p/.22),
+      x:.6976-.1976*t,
+      y:(base+(height/2+anchor/2-base)*t)/height,
+      size:scale/rotorWidth*(1-t)+.9*t,
+      angle:-27+86*t,tilt:62-9*t,
+      spread:3+11*t+6*Math.sin(Math.PI*t)
+    };
+  }
+  return {measure,scene,model,get start(){return start},get end(){return end}};
+})();
+
 // Seven illustrated cross-sections, arranged in a CSS perspective scene.
 const rotor=$('#rotor');
 const tones=['#ff8952','#9ecbff','#72dafa','#ffc991','#a7dbbb','#ffa17a','#92b8df'];
@@ -9232,6 +9313,7 @@ function direct(layout,scroll){
     if(stage.parentElement!==document.body)main.before(stage);
     if(opening>anchor+1){
       intro.style.opacity=1-ease(arrival*1.8);
+      ({visible,x,y,size,angle,tilt,spread}=stackEntry.model(scroll,layout));
     }else if(title){
       active=index;
       const enter=ease((h*.65-title.top+scroll)/(h*.65-anchor));
@@ -9598,6 +9680,37 @@ group('cycleActs',['Keep in history','Remove root link','Collect unreachable'],i
 
 (()=>{
 const definitions={
+
+  "Abstract syntax tree": "A tree that shows which parts of a program belong together. In return 255 − value, the subtraction is a branch under return. The usual abbreviation is AST.",
+  "Array": "An ordered collection of values. The array [24, 80, 160] can describe the red, green and blue components of one pixel.",
+  "Binary": "A way of writing numbers with just 0 and 1. The eight digits 00011000 represent the number 24.",
+  "Bit": "One binary digit, either 0 or 1. Eight bits make a byte, which has 256 possible values.",
+  "Buffer": "A block of memory that holds data. A photo filter can read many pixels from a single buffer.",
+  "Call stack": "The active function calls, arranged in the order they began. When applyNegative calls invert, invert sits on top until it returns.",
+  "Callback": "A function you pass to other code so it can call the function when needed. A click handler is one example.",
+  "Clamping": "Keeping a value within a range. In an eight-bit image channel, clamping changes −5 to 0 and 300 to 255.",
+  "Color channel": "One component of a color. To invert just the red channel, replace red with 255 minus red and leave green and blue alone.",
+  "Control flow": "The order in which instructions run. A loop sends execution back to an earlier instruction so the next pixel can be processed.",
+  "Event listener": "A function registered to respond to an event. The editor can use a click listener to run the Negative filter.",
+  "Expression": "Code that produces a value. If value is 24, the expression 255 − value produces 231.",
+  "Function call": "An instruction to run a function with specific inputs. In invert(24), the number 24 is the argument.",
+  "Hot code": "Code that runs often enough to be worth optimizing. A loop that processes millions of pixels is a good candidate.",
+  "ImageData": "A browser object that holds a rectangle of pixels, its width and its height. In this playground, its data array has four bytes for each pixel.",
+  "Index": "An item’s position in a sequence. JavaScript array indexes start at 0, so the first pixel’s blue channel is at index 2 in RGBA data.",
+  "Instruction": "One operation for an interpreter or processor to carry out, such as loading a number or subtracting two values.",
+  "Literal": "A value written directly in code. In 255 − value, 255 is a number literal and value is a name.",
+  "Memory allocation": "Setting aside space for data. Copying a picture into a new buffer requires another allocation.",
+  "Opacity": "How much a pixel hides the background. In the playground, an alpha byte of 0 is transparent and 255 is opaque.",
+  "Reachability": "Whether a chain of references still connects an object to a live starting point. A saved preview can keep the entire photo buffer reachable.",
+  "Return statement": "The part of a function that ends the call and sends a result to the caller. A bare return in an ordinary JavaScript function sends back undefined.",
+  "RGB": "Red, green and blue. Equal amounts make a shade of gray, ranging from black at [0, 0, 0] to white at [255, 255, 255].",
+  "Scope": "The region of a program where a particular name is available. Two functions can each have a parameter called value without sharing it.",
+  "String": "A sequence of characters. The text “24” looks like the number 24, but JavaScript treats the two as different types.",
+  "Type conversion": "Changing the type of a value. Subtraction converts the string “24” to a number, so 255 minus “24” evaluates to 231.",
+  "Uint8ClampedArray": "A typed array that stores whole numbers from 0 to 255. Writing a number outside this range stores the nearest endpoint.",
+  "Undefined": "The JavaScript value you get when an ordinary function returns without a result. Writing it into a Uint8ClampedArray stores zero."
+,
+
 'Source code':'The human-readable instructions that a programmer writes in a language such as JavaScript.',
 'Host':'The program that provides the engine with work and services. Chrome provides a screen and input events. Node.js provides access to files and other system services.',
 'Parameter':'A name in a function declaration. In double(n), n is the parameter. When you call double(6), the supplied 6 is the argument.',
@@ -9801,10 +9914,35 @@ render();
 // Join the two visible screens for a short scroll. No passing lesson has to render.
 const chapterTurn=(()=>{
   const root=document.documentElement;
-  let trip=null,spin=null;
+  let trip=null,spin=null,lastInput=-Infinity,lastDelta=0,landedAt=-Infinity;
+  // The same flick that starts a transition must not move the destination.
+  // Once the trackpad rests, the next gesture works normally.
+  addEventListener('wheel',e=>{
+    if(narrow.matches||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+    if(!trip){
+      // Only absorb an existing tail. A fresh swipe can start on arrival.
+      // Use the event's original timestamp. A busy frame can deliver
+      // a wheel event after the animation even though it began during it.
+      const gap=e.timeStamp-lastInput;
+      const fading=delta*lastDelta>0&&Math.abs(delta)<Math.abs(lastDelta);
+      const renewed=Math.abs(delta)>Math.max(12,Math.abs(lastDelta)*1.65);
+      const rolling=!fading&&Math.abs(delta)>=24&&e.timeStamp-landedAt>160;
+      if(e.timeStamp>landedAt&&(gap>(fading?210:115)||delta*lastDelta<=0||renewed||rolling)){
+        lastInput=-Infinity;
+        return;
+      }
+    }
+    if(document.querySelector('dialog[open]'))return;
+    lastInput=e.timeStamp;
+    lastDelta=delta;
+    if(e.cancelable)e.preventDefault();
+    e.stopImmediatePropagation();
+  },{capture:true,passive:false});
   function stop(){
     const old=trip;
     trip=null;
+    if(old?.frame)cancelAnimationFrame(old.frame);
     old?.view?.skipTransition();
     old?.slide?.cancel();
     spin?.cancel();
@@ -9844,7 +9982,32 @@ const chapterTurn=(()=>{
     }
     schedule();
   }
-  function go(hash){
+  function slideStack(run){
+    const start=performance.now(),from=scrollY;
+    const to=run.reverse?stackEntry.start:stackEntry.end;
+    // Save the departure position before the first animation frame.
+    if(run.reverse)history.replaceState(null,'','#cover');
+    else if(location.hash!==run.hash)history.pushState(null,'',run.hash);
+    function step(now){
+      if(trip!==run)return;
+      const t=frozen||document.hidden?1:clamp((now-start)/1100);
+      // The board already eases its own lift. Start moving immediately,
+      // then bring the incoming chapter to rest with zero final velocity.
+      const travel=t*(.75+t*(1.5-1.25*t));
+      scrollTo({top:from+(to-from)*travel,behavior:'instant'});
+      if(t<1){run.frame=requestAnimationFrame(step);return}
+      landedAt=performance.now();
+      if(!run.reverse)land(run);
+      else $('#flipNext').focus({preventScroll:true});
+      trip=null;
+    }
+    run.frame=requestAnimationFrame(step);
+  }
+  function backToStack(){
+    stop();
+    slideStack(trip={reverse:true});
+  }
+  function go(hash,fromStack=false){
     stop();
     const dest=document.getElementById(hash.slice(1));
     if(!dest)return;
@@ -9853,6 +10016,7 @@ const chapterTurn=(()=>{
     const previous=inStudio?7:previousChapter??-1;
     const direction=index===previous?(dest.getBoundingClientRect().top>header.offsetHeight+10?1:-1):Math.sign(index-previous);
     const run=trip={hash,dest,index,landed:false};
+    if(fromStack&&!narrow.matches){slideStack(run);return}
     if(frozen||document.hidden){land(run);trip=null;return}
     function arrive(){
       if(trip!==run)return;
@@ -9863,29 +10027,36 @@ const chapterTurn=(()=>{
       const view=run.view=document.startViewTransition(()=>land(run));
       view.ready.then(arrive,()=>{if(trip===run){land(run);arrive()}});
       view.finished.then(()=>{
-        if(trip===run){root.removeAttribute('data-glide');trip=null}
+        if(trip===run){root.removeAttribute('data-glide');landedAt=performance.now();trip=null}
       },()=>{if(trip===run){land(run);stop()}});
     }else{
       land(run);
       const screen=chapterFrames[index]||(index===7?$('#studio'):dest);
-      if(screen.animate)run.slide=screen.animate([{translate:'0 '+direction*36+'vh'},{translate:'0 0'}],
-        {duration:270,easing:'cubic-bezier(.15,.8,.25,1)'});
+      if(screen.animate)run.slide=screen.animate([{translate:'0 '+direction*(narrow.matches?36:6)+'vh',opacity:narrow.matches?1:0},{translate:'0 0',opacity:1}],
+        {duration:narrow.matches?270:480,easing:'cubic-bezier(.15,.8,.25,1)'});
       arrive();
+      trip=null;
     }
   }
-  for(const type of ['touchmove','wheel','popstate','hashchange','orientationchange']){
+  for(const type of ['touchmove','popstate','hashchange','orientationchange']){
     addEventListener(type,stop,{passive:true});
   }
+  addEventListener('wheel',()=>{if(narrow.matches)stop()},{passive:true});
   addEventListener('keydown',e=>{
+    if(trip?.frame&&['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)){
+      e.preventDefault();return;
+    }
     if(['Escape','PageDown','PageUp','Home','End','Tab',' '].includes(e.key))stop();
   });
   function finish(){
-    if(trip)land(trip);
+    if(trip?.reverse)scrollTo({top:stackEntry.start,behavior:"instant"});
+    else if(trip)land(trip);
     stop();
   }
   motionPreference.addEventListener('change',finish);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
-  return {go,stop};
+  addEventListener('resize',()=>{if(trip?.frame)finish()});
+  return {go,stop,backToStack,get entering(){return !!trip?.frame}};
 })();
 
 // Navigation, color preference and reading controls for the fourth edition.
@@ -10151,12 +10322,19 @@ const glossarySheet=(()=>{
 // Limit the distance of one fast gesture, independently of chapter animation.
 (()=>{
   const limit=()=>Math.round(innerHeight*.82);
-  const inReader=e=>!document.body.matches('.coding,.touring') &&
-    !e.target.closest?.('dialog,textarea,select,pre,#preferences,[contenteditable]');
+  function inReader(e){
+    if(document.body.classList.contains('touring'))return false;
+    if(narrow.matches)return !document.body.classList.contains('coding')&&
+      !e.target.closest?.('dialog,textarea,select,pre,#preferences,[contenteditable]');
+    if(e.target.closest?.('dialog,[contenteditable]'))return false;
+    const local=e.target.closest?.('pre,textarea');
+    if(!local||!e.deltaY)return true;
+    // Let code panels scroll internally, but catch overscroll at either end.
+    return e.deltaY<0?local.scrollTop<=0:local.scrollTop+local.clientHeight>=local.scrollHeight-1;
+  }
 
-  // Keep ordinary wheel ticks native. A touchpad also sends a tail of
-  // decreasing wheel deltas after the fingers lift. Count them together.
-  let last=-Infinity,sign=0,used=0;
+  // Count a trackpad's tail of decreasing deltas as part of the same gesture.
+  let last=-Infinity,sign=0,used=0,returnDistance=0;
   let touch=null,releaseTimer;
   const root=document.documentElement;
   let restore=null;
@@ -10180,7 +10358,45 @@ const glossarySheet=(()=>{
     clearTimeout(releaseTimer);
     releaseTimer=setTimeout(()=>{touch=null},180);
   }
+  // Keep a single moving destination across wheel ticks. A critically damped
+  // spring preserves the current speed when a new tick extends the glide.
+  let frame=0,goal=0,y=0,speed=0,painted=0,stamp=0;
+  function cancelGlide(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    speed=0;
+  }
+  function glide(now){
+    // Give the scrollbar, focus changes and navigation priority.
+    if(Math.abs(scrollY-painted)>1||narrow.matches||document.body.classList.contains('touring')){
+      cancelGlide();
+      return;
+    }
+    const dt=Math.max(0,Math.min(64,now-stamp));
+    stamp=now;
+    const rate=.036,decay=Math.exp(-rate*dt);
+    const error=y-goal,drift=speed+rate*error;
+    y=goal+(error+drift*dt)*decay;
+    speed=(speed-drift*rate*dt)*decay;
+    const done=frozen||Math.abs(goal-y)<.48;
+    painted=done?goal:Math.round(y);
+    scrollTo({top:painted,behavior:'instant'});
+    if(done)cancelGlide();
+    else frame=requestAnimationFrame(glide);
+  }
+  function moveReader(delta,lower){
+    if(!frame){
+      goal=y=painted=scrollY;
+      stamp=performance.now();
+    }
+    goal=Math.max(lower,goal+delta);
+    if(frozen){
+      cancelGlide();
+      scrollTo({top:goal,behavior:'instant'});
+    }else if(!frame)frame=requestAnimationFrame(glide);
+  }
   function reset(){
+    cancelGlide();
     clearTimeout(releaseTimer);
     restore?.();
     last=-Infinity;
@@ -10193,9 +10409,35 @@ const glossarySheet=(()=>{
     const direction=Math.sign(e.deltaY);
     const unit=e.deltaMode===1?18:e.deltaMode===2?innerHeight:1;
     const distance=Math.abs(e.deltaY)*unit;
-    if(e.timeStamp-last>190||direction!==sign)used=0;
+    const elapsed=e.timeStamp-last;
+    if(direction!==sign)cancelGlide();
+    if(elapsed>190||direction!==sign)used=returnDistance=0;
     last=e.timeStamp;
     sign=direction;
+    if(!narrow.matches){
+      if(!e.cancelable)return;
+      const edge=document.body.classList.contains('coding')?0:stackEntry.end;
+      e.preventDefault();
+      if(direction<0&&edge>0&&scrollY<=edge+1){
+        cancelGlide();
+        returnDistance+=distance;
+        if(returnDistance>=26){returnDistance=0;chapterTurn.backToStack()}
+        return;
+      }
+      // Give everyday input its full distance. Ease into a ceiling for large
+      // spikes and a separate, continuously replenished limit for bursts.
+      const h=innerHeight,knee=Math.min(120,h*.16),max=h*.30;
+      const requested=distance*1.10;
+      const step=requested<=knee?requested:
+        knee+(max-knee)*(-Math.expm1(-(requested-knee)/(max-knee)));
+      used=Math.max(0,used-Math.max(0,elapsed)*h*.00145);
+      const free=Math.max(0,h*.32-used);
+      const room=h*.53-used-free;
+      const pixels=step<=free?step:free+room*(-Math.expm1(-(step-free)/Math.max(.001,room)));
+      used+=pixels;
+      moveReader(direction*pixels,edge);
+      return;
+    }
     const room=Math.max(0,limit()-used);
     const move=Math.min(distance,room,e.deltaMode===2?limit():innerHeight*.32);
     used+=move;
@@ -10229,6 +10471,8 @@ const glossarySheet=(()=>{
     if(Math.abs(y-stop)>.5)endFling(stop);
   },{passive:true});
   addEventListener('blur',reset);
+  addEventListener('resize',cancelGlide);
+  motionPreference.addEventListener('change',cancelGlide);
   for(const type of ['click','keydown','pointerdown','touchcancel','hashchange','popstate','orientationchange']){
     addEventListener(type,reset,{capture:true,passive:true});
   }
@@ -10240,14 +10484,14 @@ const glossarySheet=(()=>{
  const atlas=$('#atlas'),strip=$('#tourStrip'),stack=$('#planes'),cover=$('#cover');
  const title=$('#tourText'),read=$('#readLayer'),advance=$('#advanceLayer'),ruler=$('#ruler');
  const data=[
-   ['V8','JAVASCRIPT','#ff915e','In this chapter, you’ll trace a click from Chrome to V8 and see how JavaScript turns a photo into a negative.','Click  →  JavaScript  →  pixels'],
-   ['2008','CHROME','#8fc5ff','In this chapter, you’ll learn why V8 now runs some code right away and saves other work for later.','2006  ·  2008  ·  2017  ·  2023'],
-   ['AST','PARSER','#6edacb','In this chapter, you’ll learn to read a syntax tree and see why V8 subtracts before it returns the result.','return (255 − value)'],
-   ['231','IGNITION','#ffc86c','In this chapter, you’ll follow Ignition, V8’s interpreter, as it turns a red value of 24 into 231.','255 − 24  →  231'],
-   ['RAM','MEMORY','#b4b6ff','In this chapter, you’ll learn how a photo and its preview can share the same bytes in memory.','2 views  →  1 shared buffer'],
-   ['JIT','OPTIMIZE','#ff947d','In this chapter, you’ll see how V8 speeds up repeated calls and what changes when a number becomes text.','invert(24)  →  invert("24")'],
-   ['GC','COLLECT','#acd984','In this chapter, you’ll find out why a tiny preview can keep a whole photo in memory and when V8 can free it.','History  →  preview  →  photo'],
-   ['{ }','PLAYGROUND','#73d6fe','In this chapter, you’ll write a filter that swaps red and blue, then inspect a pixel to see what changed.','return [b, g, r]']
+   ['V8','JAVASCRIPT','#ff915e','In this chapter, you’ll trace a click from Chrome to V8 and see how JavaScript turns a photo into a negative. Drag the divider to compare the original photo with the result.','Click  →  JavaScript  →  pixels'],
+   ['2008','CHROME','#8fc5ff','In this chapter, you’ll learn why V8 now runs some code right away and saves other work for later. Follow the timeline from Chrome’s first release to Maglev.','2006  ·  2008  ·  2017  ·  2023'],
+   ['AST','PARSER','#6edacb','In this chapter, you’ll learn to read a syntax tree and see why V8 subtracts before it returns the result. Trace the two branches back to the minus sign.','return (255 − value)'],
+   ['231','IGNITION','#ffc86c','In this chapter, you’ll follow Ignition, V8’s interpreter, as it turns a red value of 24 into 231. Watch where it keeps 255 while it loads the next number.','255 − 24  →  231'],
+   ['RAM','MEMORY','#b4b6ff','In this chapter, you’ll learn how a photo and its preview can share the same bytes in memory. You’ll test what happens when you edit just one of them.','2 views  →  1 shared buffer'],
+   ['JIT','OPTIMIZE','#ff947d','In this chapter, you’ll see how V8 speeds up repeated calls and what changes when a number becomes text. Try 24 and “24” to see why the difference matters.','invert(24)  →  invert("24")'],
+   ['GC','COLLECT','#acd984','In this chapter, you’ll find out why a tiny preview can keep a whole photo in memory and when V8 can free it. Follow the last link from your editing history to the photo.','History  →  preview  →  photo'],
+   ['{ }','PLAYGROUND','#73d6fe','In this chapter, you’ll write a filter that swaps red and blue, then inspect a pixel to see what changed. Drag the divider to compare the two skies before you try the code.','return [b, g, r]']
  ];
 
  // The chapter opening gives a concrete task after the board previews it.
@@ -10400,19 +10644,20 @@ function plateDiagram(n){
    strip.innerHTML=names.map((name,i)=>`<button type="button" data-layer="${i+1}" style="--key:${data[i][2]}" aria-label="Preview chapter ${i+1}, ${name}"><span>${pad(i+1)}</span>${name}</button>`).join('');
  }
  let current=-1,step=0,boardSize=0,stageHeight=0,stageWidth=0;
- const courseIntro='<h1>Inside the<br><span>V8 engine.</span></h1><p>How does a click turn a photo into a negative? Flip through eight layers to follow the code from Chrome to the last pixel.</p>';
+ const courseIntro='<h1>Inside the<br><span>V8 engine.</span></h1><p>How does a click turn a photo into a negative? Flip through eight layers to follow the code from Chrome to the last pixel. At the end, you’ll write a filter of your own.</p>';
  function describe(k){
-   const n=Math.max(0,k-1),[,,tint,copy,sample]=data[n];
+   const n=Math.max(0,k-1),[,,tint,copy]=data[n];
    const initial=current===-1;
    for(const el of title.children)el.getAnimations().forEach(a=>a.cancel());
    current=k;
    atlas.style.setProperty('--accent',tint);
    $('#editionLine').textContent=k?'Chapter '+pad(k)+'  /  08':'JavaScript in motion';
    title.innerHTML=k?'<h2 class="'+(names[n].length>=12?'long':'')+'">'+names[n]+'</h2><p>'+copy+'</p>':courseIntro;
-   $('#sample').textContent=k?'Board '+pad(k)+' / 08':'Scroll to flip';
+   $('#sample').textContent=k===8?'Next · Chapter 01':k?'Board '+pad(k)+' / 08':'Scroll to flip';
    read.href='#chapter'+(n+1);
    read.textContent=k===8?'Open playground':'Open chapter '+pad(n+1);
-   advance.setAttribute('aria-label',k===8?'Return to cover':'Next layer');
+   nextLabel.textContent=k===0?'Flip the stack':k===8?'Start reading':'Next layer';
+   advance.setAttribute('aria-label',k===8?'Start chapter 01':'Next layer');
    back.disabled=k===0;
    [...strip.children].forEach((button,i)=>{
       if(i===k-1)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
@@ -10426,8 +10671,8 @@ function plateDiagram(n){
  // A position of 0 is the assembled stack. At each integer 1–8 a board
  // faces the reader. Fractional positions are reversible, including on drag.
  let position=0,target=0,raf=0,inside=false,drag=null;
- const bench=$('#workbench'),back=$('#prevPlate'),play=$('#playTour'),beam=$('#rays');
- let auto=false,timer=0;
+ const bench=$('#workbench'),back=$('#prevPlate'),nextLabel=$('#flipNext span'),beam=$('#rays');
+
  const wipe=$('#wipeControl');
  function updateWipe(){
    const show=inside&&(current===1||current===8)&&!raf&&!drag;
@@ -10441,7 +10686,6 @@ function plateDiagram(n){
    wipe.style.width=(r.width*302/400)+'px';
  }
  wipe.oninput=()=>{
-   setAuto(false);
    const board=boards[current-1]?.el.querySelector('.lessonFace');
    if(!board)return;
    board.dataset.cut=wipe.value;
@@ -10514,24 +10758,6 @@ function plateDiagram(n){
      el.classList.toggle('showing',flip>.79&&out===0);
    });
  }
- function setAuto(enabled){
-   auto=enabled;
-   clearTimeout(timer);
-   play.classList.remove('timing');
-   play.querySelector('span').textContent=enabled?'Pause tour':'Play tour';
-   play.querySelector('path').setAttribute('d',enabled?'M4 3H8V17H4ZM12 3H16V17H12Z':'M4 2 18 10 4 18Z');
- }
- function waitForReader(){
-   updateWipe();
-   if(!auto)return;
-   if(target===8){setAuto(false);return}
-   play.classList.add('timing');
-   timer=setTimeout(()=>{
-     play.classList.remove('timing');
-     if(auto&&acceptsInput()&&!document.hidden)animateTo(target+1);
-     else setAuto(false);
-   },5400);
- }
  function animateTo(k,save=true){
    if(!inside||!boards.length)return;
    wipe.hidden=true;
@@ -10539,7 +10765,7 @@ function plateDiagram(n){
    target=Math.min(8,Math.max(0,k));
    if(save)window.scrollTo({top:Math.round(target*step),behavior:'instant'});
    const from=position,distance=target-from,previous=current;
-   if(frozen||Math.abs(distance)<.002){pose(target);waitForReader();return}
+   if(frozen||Math.abs(distance)<.002){pose(target);updateWipe();return}
    const start=performance.now();
    // Direct picks skip the middle diagrams. Dragging always follows the hand.
    const jump=Math.abs(target-previous)>1;
@@ -10550,22 +10776,19 @@ function plateDiagram(n){
        pose(mix(from,target,t),t<.45?previous:target,{from:previous,to:target,t});
      }else pose(mix(from,target,t));
      if(t<1)raf=requestAnimationFrame(move);
-     else{raf=0;pose(target);waitForReader()}
+     else{raf=0;pose(target);updateWipe()}
    }
    raf=requestAnimationFrame(move);
  }
- function manual(k){setAuto(false);animateTo(k)}
- wipe.addEventListener('focus',()=>setAuto(false));
- play.onclick=()=>{
-   if(auto){setAuto(false);return}
-   setAuto(true);
-   if(target===0||target===8)animateTo(1);
-   else if(!raf)waitForReader();
- };
- document.addEventListener('visibilitychange',()=>{if(document.hidden)setAuto(false)});
- document.addEventListener('click',event=>{
-   if(event.target.closest('dialog,header,#readLayer'))setAuto(false);
- },true);
+ function manual(k){
+   if(k>8){
+     if(raf){cancelAnimationFrame(raf);raf=0;pose(8)}
+     chapterTurn.go('#chapter1',true);
+     return;
+   }
+   animateTo(k);
+ }
+ $('#flipNext').onclick=()=>manual(target+1);
  function check(){
    const desktop=!narrow.matches&&!document.body.classList.contains('coding');
    if(desktop&&!step){
@@ -10573,28 +10796,32 @@ function plateDiagram(n){
      boardSize=stack.offsetWidth;
      stageHeight=bench.offsetHeight;
      stageWidth=bench.offsetWidth;
+     stackEntry.measure(step,cover.offsetHeight,header.offsetHeight,stageHeight,boardSize);
    }
-   const on=desktop&&scrollY<cover.offsetHeight-header.offsetHeight-1;
+   const on=desktop&&scrollY<stackEntry.end-1;
+   const joining=stackEntry.scene(scrollY,on);
    document.body.classList.toggle('touring',on);
    if(!on){
-     if(inside){cancelAnimationFrame(raf);raf=0;drag=null;wipe.hidden=true;lights?.remove();setAuto(false)}
+     if(inside){cancelAnimationFrame(raf);raf=0;drag=null;wipe.hidden=true;lights?.remove()}
      inside=false;return;
    }
    if(!boards.length)construct();
    const next=Math.min(8,Math.round(scrollY/step));
    if(!inside){inside=true;target=next;pose(next);updateWipe()}
-   else if(!drag&&next!==target){setAuto(false);animateTo(next,false)}
+   else if(!drag&&next!==target){animateTo(next,false)}
+   if(joining)wipe.hidden=true;
+   else if(next===8&&wipe.hidden&&!drag&&!raf)updateWipe();
  }
  function resize(){
    step=0;check();
    if(inside){pose(position);updateWipe()}
  }
  function acceptsInput(){
-   return inside&&!document.querySelector('dialog[open]')&&scrollY<=8.45*step+2&&!document.body.classList.contains('coding');
+   return inside&&!document.querySelector('dialog[open]')&&scrollY<=stackEntry.end&&!document.body.classList.contains('coding');
  }
  // Let the browser scroll normally outside the tour and at its outer edges.
  // Consume a trackpad's inertia as part of the same gesture, not new chapters.
- let lastWheel=-Infinity,direction=0,used=false,amount=0;
+ let lastWheel=-Infinity,direction=0,used=false,amount=0,priorTravel=0;
  addEventListener('wheel',event=>{
    if(!acceptsInput()||event.ctrlKey||event.metaKey||event.defaultPrevented||drag)return;
    const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
@@ -10602,23 +10829,26 @@ function plateDiagram(n){
    const dir=Math.sign(delta),gap=event.timeStamp-lastWheel;
    const travel=Math.abs(delta)*(event.deltaMode===0?1:30);
    // A long frame can spread one inertial tail across multiple events.
-   // Re-arm only after the leaf settles and the trackpad has gone quiet.
-   if(dir!==direction||(!raf&&gap>(travel>=28?225:490))){
+   // Allow a new push once the board settles, even after a short pause.
+   const fresh=gap>135||(used&&travel>Math.max(12,priorTravel*1.65))||
+     (gap>45&&travel>=36&&travel===priorTravel);
+   if(dir!==direction||(!raf&&fresh)){
      amount=0;
      used=false;
    }
-   lastWheel=event.timeStamp;direction=dir;
-   if(!used&&((target===8&&dir>0)||(target===0&&dir<0)))return;
+   lastWheel=event.timeStamp;direction=dir;priorTravel=travel;
+   if(!used&&target===0&&dir<0)return;
    event.preventDefault();
-   if(used)return;
+   if(used||raf)return;
+   if(scrollY>stackEntry.start+1&&dir<0){used=true;manual(8);return}
    amount+=travel;
-   if(amount<20)return;
+   if(amount<26)return;
    used=true;amount=0;
    manual(target+dir);
  },{passive:false});
  bench.addEventListener('pointerdown',event=>{
    if(!acceptsInput()||event.button!==0||!event.isPrimary)return;
-   wipe.hidden=true;setAuto(false);cancelAnimationFrame(raf);raf=0;
+   wipe.hidden=true;cancelAnimationFrame(raf);raf=0;
    drag={x:event.clientX,y:event.clientY,at:Math.round(position),v:position,id:event.pointerId};
    bench.setPointerCapture(event.pointerId);bench.classList.add('dragging');
  });
@@ -10628,30 +10858,30 @@ function plateDiagram(n){
  }
  bench.addEventListener('pointermove',event=>{
    if(!drag||drag.id!==event.pointerId||frozen)return;
-   const d=deltaOf(event)/Math.max(125,boardSize*.68);
+   const d=deltaOf(event)/Math.max(115,boardSize*.54);
    pose(Math.max(drag.at-1,Math.min(drag.at+1,drag.v+d)));
  });
  function release(event){
    if(!drag||drag.id!==event.pointerId)return;
    const d=event.type==='pointerup'?deltaOf(event):0;
-   const goal=Math.abs(d)>26?drag.at+Math.sign(d):drag.at;
+   const goal=Math.abs(d)>20?drag.at+Math.sign(d):drag.at;
    drag=null;bench.classList.remove('dragging');
-   animateTo(goal);
+   manual(goal);
  }
  for(const name of ['pointerup','pointercancel','lostpointercapture'])bench.addEventListener(name,release);
  addEventListener('keydown',e=>{
-   if(!acceptsInput()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target.closest('input,select,textarea,[contenteditable]'))return;
+   if(chapterTurn.entering||!acceptsInput()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target.closest('input,select,textarea,[contenteditable]'))return;
    const d=({ArrowUp:-1,ArrowLeft:-1,PageUp:-1,ArrowDown:1,ArrowRight:1,PageDown:1})[e.key];
-   if(!d||target===8&&d>0||target===0&&d<0)return;
+   if(!d||target===0&&d<0)return;
    e.preventDefault();if(!e.repeat)manual(target+d);
  });
  strip.onclick=e=>{const b=e.target.closest('button');if(b)manual(Number(b.dataset.layer))};
- advance.onclick=()=>manual(target===8?0:target+1);
+ advance.onclick=()=>manual(target+1);
  back.onclick=()=>manual(target-1);
  addEventListener('scroll',check,{passive:true});
  addEventListener('resize',resize);
  addEventListener('hashchange',resize);
- motionPreference.addEventListener('change',()=>{if(inside){setAuto(false);animateTo(target,false)}});
+ motionPreference.addEventListener('change',()=>{if(inside){animateTo(target,false)}});
  new ResizeObserver(resize).observe(atlas);
  check();
 })();

@@ -3,14 +3,14 @@
  const atlas=$('#atlas'),strip=$('#tourStrip'),stack=$('#planes'),cover=$('#cover');
  const title=$('#tourText'),read=$('#readLayer'),advance=$('#advanceLayer'),ruler=$('#ruler');
  const data=[
-   ['V8','JAVASCRIPT','#ff915e','In this chapter, you’ll trace a click from Chrome to V8 and see how JavaScript turns a photo into a negative.','Click  →  JavaScript  →  pixels'],
-   ['2008','CHROME','#8fc5ff','In this chapter, you’ll learn why V8 now runs some code right away and saves other work for later.','2006  ·  2008  ·  2017  ·  2023'],
-   ['AST','PARSER','#6edacb','In this chapter, you’ll learn to read a syntax tree and see why V8 subtracts before it returns the result.','return (255 − value)'],
-   ['231','IGNITION','#ffc86c','In this chapter, you’ll follow Ignition, V8’s interpreter, as it turns a red value of 24 into 231.','255 − 24  →  231'],
-   ['RAM','MEMORY','#b4b6ff','In this chapter, you’ll learn how a photo and its preview can share the same bytes in memory.','2 views  →  1 shared buffer'],
-   ['JIT','OPTIMIZE','#ff947d','In this chapter, you’ll see how V8 speeds up repeated calls and what changes when a number becomes text.','invert(24)  →  invert("24")'],
-   ['GC','COLLECT','#acd984','In this chapter, you’ll find out why a tiny preview can keep a whole photo in memory and when V8 can free it.','History  →  preview  →  photo'],
-   ['{ }','PLAYGROUND','#73d6fe','In this chapter, you’ll write a filter that swaps red and blue, then inspect a pixel to see what changed.','return [b, g, r]']
+   ['V8','JAVASCRIPT','#ff915e','In this chapter, you’ll trace a click from Chrome to V8 and see how JavaScript turns a photo into a negative. Drag the divider to compare the original photo with the result.','Click  →  JavaScript  →  pixels'],
+   ['2008','CHROME','#8fc5ff','In this chapter, you’ll learn why V8 now runs some code right away and saves other work for later. Follow the timeline from Chrome’s first release to Maglev.','2006  ·  2008  ·  2017  ·  2023'],
+   ['AST','PARSER','#6edacb','In this chapter, you’ll learn to read a syntax tree and see why V8 subtracts before it returns the result. Trace the two branches back to the minus sign.','return (255 − value)'],
+   ['231','IGNITION','#ffc86c','In this chapter, you’ll follow Ignition, V8’s interpreter, as it turns a red value of 24 into 231. Watch where it keeps 255 while it loads the next number.','255 − 24  →  231'],
+   ['RAM','MEMORY','#b4b6ff','In this chapter, you’ll learn how a photo and its preview can share the same bytes in memory. You’ll test what happens when you edit just one of them.','2 views  →  1 shared buffer'],
+   ['JIT','OPTIMIZE','#ff947d','In this chapter, you’ll see how V8 speeds up repeated calls and what changes when a number becomes text. Try 24 and “24” to see why the difference matters.','invert(24)  →  invert("24")'],
+   ['GC','COLLECT','#acd984','In this chapter, you’ll find out why a tiny preview can keep a whole photo in memory and when V8 can free it. Follow the last link from your editing history to the photo.','History  →  preview  →  photo'],
+   ['{ }','PLAYGROUND','#73d6fe','In this chapter, you’ll write a filter that swaps red and blue, then inspect a pixel to see what changed. Drag the divider to compare the two skies before you try the code.','return [b, g, r]']
  ];
 
  // The chapter opening gives a concrete task after the board previews it.
@@ -85,19 +85,20 @@
    strip.innerHTML=names.map((name,i)=>`<button type="button" data-layer="${i+1}" style="--key:${data[i][2]}" aria-label="Preview chapter ${i+1}, ${name}"><span>${pad(i+1)}</span>${name}</button>`).join('');
  }
  let current=-1,step=0,boardSize=0,stageHeight=0,stageWidth=0;
- const courseIntro='<h1>Inside the<br><span>V8 engine.</span></h1><p>How does a click turn a photo into a negative? Flip through eight layers to follow the code from Chrome to the last pixel.</p>';
+ const courseIntro='<h1>Inside the<br><span>V8 engine.</span></h1><p>How does a click turn a photo into a negative? Flip through eight layers to follow the code from Chrome to the last pixel. At the end, you’ll write a filter of your own.</p>';
  function describe(k){
-   const n=Math.max(0,k-1),[,,tint,copy,sample]=data[n];
+   const n=Math.max(0,k-1),[,,tint,copy]=data[n];
    const initial=current===-1;
    for(const el of title.children)el.getAnimations().forEach(a=>a.cancel());
    current=k;
    atlas.style.setProperty('--accent',tint);
    $('#editionLine').textContent=k?'Chapter '+pad(k)+'  /  08':'JavaScript in motion';
    title.innerHTML=k?'<h2 class="'+(names[n].length>=12?'long':'')+'">'+names[n]+'</h2><p>'+copy+'</p>':courseIntro;
-   $('#sample').textContent=k?'Board '+pad(k)+' / 08':'Scroll to flip';
+   $('#sample').textContent=k===8?'Next · Chapter 01':k?'Board '+pad(k)+' / 08':'Scroll to flip';
    read.href='#chapter'+(n+1);
    read.textContent=k===8?'Open playground':'Open chapter '+pad(n+1);
-   advance.setAttribute('aria-label',k===8?'Return to cover':'Next layer');
+   nextLabel.textContent=k===0?'Flip the stack':k===8?'Start reading':'Next layer';
+   advance.setAttribute('aria-label',k===8?'Start chapter 01':'Next layer');
    back.disabled=k===0;
    [...strip.children].forEach((button,i)=>{
       if(i===k-1)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
@@ -111,8 +112,8 @@
  // A position of 0 is the assembled stack. At each integer 1–8 a board
  // faces the reader. Fractional positions are reversible, including on drag.
  let position=0,target=0,raf=0,inside=false,drag=null;
- const bench=$('#workbench'),back=$('#prevPlate'),play=$('#playTour'),beam=$('#rays');
- let auto=false,timer=0;
+ const bench=$('#workbench'),back=$('#prevPlate'),nextLabel=$('#flipNext span'),beam=$('#rays');
+
  const wipe=$('#wipeControl');
  function updateWipe(){
    const show=inside&&(current===1||current===8)&&!raf&&!drag;
@@ -126,7 +127,6 @@
    wipe.style.width=(r.width*302/400)+'px';
  }
  wipe.oninput=()=>{
-   setAuto(false);
    const board=boards[current-1]?.el.querySelector('.lessonFace');
    if(!board)return;
    board.dataset.cut=wipe.value;
@@ -199,24 +199,6 @@
      el.classList.toggle('showing',flip>.79&&out===0);
    });
  }
- function setAuto(enabled){
-   auto=enabled;
-   clearTimeout(timer);
-   play.classList.remove('timing');
-   play.querySelector('span').textContent=enabled?'Pause tour':'Play tour';
-   play.querySelector('path').setAttribute('d',enabled?'M4 3H8V17H4ZM12 3H16V17H12Z':'M4 2 18 10 4 18Z');
- }
- function waitForReader(){
-   updateWipe();
-   if(!auto)return;
-   if(target===8){setAuto(false);return}
-   play.classList.add('timing');
-   timer=setTimeout(()=>{
-     play.classList.remove('timing');
-     if(auto&&acceptsInput()&&!document.hidden)animateTo(target+1);
-     else setAuto(false);
-   },5400);
- }
  function animateTo(k,save=true){
    if(!inside||!boards.length)return;
    wipe.hidden=true;
@@ -224,7 +206,7 @@
    target=Math.min(8,Math.max(0,k));
    if(save)window.scrollTo({top:Math.round(target*step),behavior:'instant'});
    const from=position,distance=target-from,previous=current;
-   if(frozen||Math.abs(distance)<.002){pose(target);waitForReader();return}
+   if(frozen||Math.abs(distance)<.002){pose(target);updateWipe();return}
    const start=performance.now();
    // Direct picks skip the middle diagrams. Dragging always follows the hand.
    const jump=Math.abs(target-previous)>1;
@@ -235,22 +217,19 @@
        pose(mix(from,target,t),t<.45?previous:target,{from:previous,to:target,t});
      }else pose(mix(from,target,t));
      if(t<1)raf=requestAnimationFrame(move);
-     else{raf=0;pose(target);waitForReader()}
+     else{raf=0;pose(target);updateWipe()}
    }
    raf=requestAnimationFrame(move);
  }
- function manual(k){setAuto(false);animateTo(k)}
- wipe.addEventListener('focus',()=>setAuto(false));
- play.onclick=()=>{
-   if(auto){setAuto(false);return}
-   setAuto(true);
-   if(target===0||target===8)animateTo(1);
-   else if(!raf)waitForReader();
- };
- document.addEventListener('visibilitychange',()=>{if(document.hidden)setAuto(false)});
- document.addEventListener('click',event=>{
-   if(event.target.closest('dialog,header,#readLayer'))setAuto(false);
- },true);
+ function manual(k){
+   if(k>8){
+     if(raf){cancelAnimationFrame(raf);raf=0;pose(8)}
+     chapterTurn.go('#chapter1',true);
+     return;
+   }
+   animateTo(k);
+ }
+ $('#flipNext').onclick=()=>manual(target+1);
  function check(){
    const desktop=!narrow.matches&&!document.body.classList.contains('coding');
    if(desktop&&!step){
@@ -258,28 +237,32 @@
      boardSize=stack.offsetWidth;
      stageHeight=bench.offsetHeight;
      stageWidth=bench.offsetWidth;
+     stackEntry.measure(step,cover.offsetHeight,header.offsetHeight,stageHeight,boardSize);
    }
-   const on=desktop&&scrollY<cover.offsetHeight-header.offsetHeight-1;
+   const on=desktop&&scrollY<stackEntry.end-1;
+   const joining=stackEntry.scene(scrollY,on);
    document.body.classList.toggle('touring',on);
    if(!on){
-     if(inside){cancelAnimationFrame(raf);raf=0;drag=null;wipe.hidden=true;lights?.remove();setAuto(false)}
+     if(inside){cancelAnimationFrame(raf);raf=0;drag=null;wipe.hidden=true;lights?.remove()}
      inside=false;return;
    }
    if(!boards.length)construct();
    const next=Math.min(8,Math.round(scrollY/step));
    if(!inside){inside=true;target=next;pose(next);updateWipe()}
-   else if(!drag&&next!==target){setAuto(false);animateTo(next,false)}
+   else if(!drag&&next!==target){animateTo(next,false)}
+   if(joining)wipe.hidden=true;
+   else if(next===8&&wipe.hidden&&!drag&&!raf)updateWipe();
  }
  function resize(){
    step=0;check();
    if(inside){pose(position);updateWipe()}
  }
  function acceptsInput(){
-   return inside&&!document.querySelector('dialog[open]')&&scrollY<=8.45*step+2&&!document.body.classList.contains('coding');
+   return inside&&!document.querySelector('dialog[open]')&&scrollY<=stackEntry.end&&!document.body.classList.contains('coding');
  }
  // Let the browser scroll normally outside the tour and at its outer edges.
  // Consume a trackpad's inertia as part of the same gesture, not new chapters.
- let lastWheel=-Infinity,direction=0,used=false,amount=0;
+ let lastWheel=-Infinity,direction=0,used=false,amount=0,priorTravel=0;
  addEventListener('wheel',event=>{
    if(!acceptsInput()||event.ctrlKey||event.metaKey||event.defaultPrevented||drag)return;
    const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
@@ -287,23 +270,26 @@
    const dir=Math.sign(delta),gap=event.timeStamp-lastWheel;
    const travel=Math.abs(delta)*(event.deltaMode===0?1:30);
    // A long frame can spread one inertial tail across multiple events.
-   // Re-arm only after the leaf settles and the trackpad has gone quiet.
-   if(dir!==direction||(!raf&&gap>(travel>=28?225:490))){
+   // Allow a new push once the board settles, even after a short pause.
+   const fresh=gap>135||(used&&travel>Math.max(12,priorTravel*1.65))||
+     (gap>45&&travel>=36&&travel===priorTravel);
+   if(dir!==direction||(!raf&&fresh)){
      amount=0;
      used=false;
    }
-   lastWheel=event.timeStamp;direction=dir;
-   if(!used&&((target===8&&dir>0)||(target===0&&dir<0)))return;
+   lastWheel=event.timeStamp;direction=dir;priorTravel=travel;
+   if(!used&&target===0&&dir<0)return;
    event.preventDefault();
-   if(used)return;
+   if(used||raf)return;
+   if(scrollY>stackEntry.start+1&&dir<0){used=true;manual(8);return}
    amount+=travel;
-   if(amount<20)return;
+   if(amount<26)return;
    used=true;amount=0;
    manual(target+dir);
  },{passive:false});
  bench.addEventListener('pointerdown',event=>{
    if(!acceptsInput()||event.button!==0||!event.isPrimary)return;
-   wipe.hidden=true;setAuto(false);cancelAnimationFrame(raf);raf=0;
+   wipe.hidden=true;cancelAnimationFrame(raf);raf=0;
    drag={x:event.clientX,y:event.clientY,at:Math.round(position),v:position,id:event.pointerId};
    bench.setPointerCapture(event.pointerId);bench.classList.add('dragging');
  });
@@ -313,30 +299,30 @@
  }
  bench.addEventListener('pointermove',event=>{
    if(!drag||drag.id!==event.pointerId||frozen)return;
-   const d=deltaOf(event)/Math.max(125,boardSize*.68);
+   const d=deltaOf(event)/Math.max(115,boardSize*.54);
    pose(Math.max(drag.at-1,Math.min(drag.at+1,drag.v+d)));
  });
  function release(event){
    if(!drag||drag.id!==event.pointerId)return;
    const d=event.type==='pointerup'?deltaOf(event):0;
-   const goal=Math.abs(d)>26?drag.at+Math.sign(d):drag.at;
+   const goal=Math.abs(d)>20?drag.at+Math.sign(d):drag.at;
    drag=null;bench.classList.remove('dragging');
-   animateTo(goal);
+   manual(goal);
  }
  for(const name of ['pointerup','pointercancel','lostpointercapture'])bench.addEventListener(name,release);
  addEventListener('keydown',e=>{
-   if(!acceptsInput()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target.closest('input,select,textarea,[contenteditable]'))return;
+   if(chapterTurn.entering||!acceptsInput()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target.closest('input,select,textarea,[contenteditable]'))return;
    const d=({ArrowUp:-1,ArrowLeft:-1,PageUp:-1,ArrowDown:1,ArrowRight:1,PageDown:1})[e.key];
-   if(!d||target===8&&d>0||target===0&&d<0)return;
+   if(!d||target===0&&d<0)return;
    e.preventDefault();if(!e.repeat)manual(target+d);
  });
  strip.onclick=e=>{const b=e.target.closest('button');if(b)manual(Number(b.dataset.layer))};
- advance.onclick=()=>manual(target===8?0:target+1);
+ advance.onclick=()=>manual(target+1);
  back.onclick=()=>manual(target-1);
  addEventListener('scroll',check,{passive:true});
  addEventListener('resize',resize);
  addEventListener('hashchange',resize);
- motionPreference.addEventListener('change',()=>{if(inside){setAuto(false);animateTo(target,false)}});
+ motionPreference.addEventListener('change',()=>{if(inside){animateTo(target,false)}});
  new ResizeObserver(resize).observe(atlas);
  check();
 })();

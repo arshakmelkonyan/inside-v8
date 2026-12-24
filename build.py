@@ -1,4 +1,5 @@
 """Build a single offline desktop prototype using the local course as its reader."""
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -8,12 +9,28 @@ page = source.read_text()
 book = source.parent
 
 # Import the Version 4 controls, glossary and theme, but keep the prototype's
-# original chapter switch, wheel handling and chapter heights.
+# independent chapter switch, wheel handling and chapter heights.
 for name in ("turn.js", "scroll.js"):
     current = (book / name).read_text()
     if page.count(current) != 1:
         raise ValueError(f"Version 4 does not match {name}. Check its build before updating Flip Stack.")
     page = page.replace(current, (here / "motion" / name).read_text())
+
+# Keep extra definitions local to this edition. The reader handles search
+# and links to terms from the text using the same dictionary.
+terms = json.loads((here / "glossary.json").read_text())
+marker = "const definitions={"
+if page.count(marker) != 1:
+    raise ValueError("Check the reader glossary before adding terms.")
+page = page.replace(marker, marker + "\n" + json.dumps(terms, ensure_ascii=False, indent=2)[1:-1] + ",\n")
+
+# The reader owns the live chip. Only its approach from the last board changes.
+model_start = "// Seven illustrated cross-sections"
+opening = "      intro.style.opacity=1-ease(arrival*1.8);"
+if page.count(model_start) != 1 or page.count(opening) != 1:
+    raise ValueError("Check the reader's model before connecting the stack.")
+page = page.replace(model_start, (here / "motion" / "entry.js").read_text() + "\n" + model_start)
+page = page.replace(opening, opening + "\n      ({visible,x,y,size,angle,tilt,spread}=stackEntry.model(scroll,layout));")
 
 # Flip Stack never enters the newer reader's multi-page travel mode.
 travel = (book / "turn.css").read_text().partition("html[data-travelling]")[2]

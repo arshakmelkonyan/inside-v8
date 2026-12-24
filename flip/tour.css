@@ -20,7 +20,7 @@
   [data-theme=light] #tourStrip{background:#dde6df}
   [data-theme=light] #tourStrip button:hover{background:#bfd6d3}
   [data-theme=light] #tourStrip button:before{background:var(--page-accent)}
-  [data-theme=light] #playTour{
+  [data-theme=light] #flipNext{
     background:var(--fire);color:var(--action-text);box-shadow:0 3px 0 #6f32152b
   }
   [data-theme=light] #workbench:before{opacity:.38}
@@ -41,7 +41,7 @@
   #atlas #tourCopy h1 span{color:var(--page-accent)}
   #atlas #tourCopy h2{font-size:min(6.55vw,12.5svh);letter-spacing:-.052em}
   #atlas #tourCopy h2.long{font-size:min(5.67vw,11.5svh)}
-  #tourText p{font:400 clamp(17px,min(1.55vw,2.75svh),30px)/1.52 var(--sans);max-width:36ch;color:var(--muted);margin:0;text-wrap:pretty}
+  #tourText p{font:400 clamp(17px,min(1.55vw,2.75svh),30px)/1.52 var(--sans);max-width:min(41ch,38vw);color:var(--muted);margin:0;text-wrap:pretty}
   #tourActions{display:flex;align-items:center;gap:clamp(20px,2.2vw,58px);margin-top:4.3svh;flex-wrap:wrap}
   #tourActions a,#tourActions button{font:600 clamp(15px,1.18vw,22px) var(--sans);border-radius:7px}
   #workbench{position:relative;min-height:0;perspective:1800px;align-self:stretch;--center:46%}
@@ -109,12 +109,9 @@
     background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 25%,transparent),transparent 87%),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--accent) 14%,transparent) 20px 21px);
     mask-image:linear-gradient(0deg,transparent,#000 19%,#000 62%,transparent);clip-path:polygon(0 0,100% 0,63% 100%,37% 100%)}
   #tourActions{flex-wrap:nowrap;gap:clamp(18px,2vw,42px)}
-  #playTour{display:flex;align-items:center;justify-content:center;gap:.65em;background:var(--accent);color:#171818;min-width:8.8em;position:relative;overflow:hidden;white-space:nowrap;border:0;padding:.91em 1.33em;transition:translate .2s}
-  #playTour:hover{translate:0 -2px}
-  #playTour svg{width:1em;height:1em;fill:currentColor}
-  #playTour:after{content:'';position:absolute;inset:auto 0 0;height:4px;background:currentColor;opacity:.72;transform-origin:left;transform:scaleX(0)}
-  #playTour.timing:after{animation:read-clock 5.4s linear forwards}
-  @keyframes read-clock{to{transform:scaleX(1)}}
+  #flipNext{display:flex;align-items:center;justify-content:center;gap:.65em;background:var(--accent);color:#171818;min-width:8.8em;position:relative;overflow:hidden;white-space:nowrap;border:0;padding:.91em 1.33em;transition:translate .2s}
+  #flipNext:hover{translate:0 -2px}
+  #flipNext svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   #readLayer{padding:.72em 0;white-space:nowrap;border:0;color:var(--paper);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--edge)}
   #readLayer:hover{color:var(--page-accent);text-decoration-color:currentColor}
   #readLayer:after{content:' ↗';font:1em Arial}
@@ -132,7 +129,7 @@
   @keyframes part-in{from{opacity:0;translate:0 7px}}
   .showing .filterCut{animation:compare-filter 1.3s .2s cubic-bezier(.4,0,.2,1) backwards}
   @keyframes compare-filter{from{transform:translateX(-152px)}to{transform:translateX(0)}}
-  @media(max-width:1100px){#tourActions{gap:17px}#playTour{min-width:8em;padding-inline:.95em}}
+  @media(max-width:1100px){#tourActions{gap:17px}#flipNext{min-width:8em;padding-inline:.95em}}
   @media(max-height:650px){#deckControl{bottom:2%}#tourActions{margin-top:3.4svh}}
   @media(prefers-reduced-motion:reduce){.lessonFace:after{display:none}}
 }
@@ -142,3 +139,35 @@
 #wipeControl::-moz-range-track{background:transparent}
 #wipeControl:focus-visible{outline-offset:5px}
 #wipeControl[hidden]{display:none}
+
+@media(min-width:901px) and (min-height:521px){
+  body.touring.joining #stage{visibility:visible}
+  body.touring.joining #stage .lights{display:block}
+  body.joining #atlas{pointer-events:none;opacity:var(--surface-out)}
+  body.joining #tourCopy{opacity:var(--copy-out);translate:0 var(--copy-y)}
+  body.joining :is(#tourStrip,#deckControl,#ruler,#calibration,#rays){opacity:var(--copy-out)!important}
+  body.joining #planes .circuitBoard:nth-child(8){translate:var(--card-x) var(--card-y);rotate:var(--card-turn)}
+  /* Fading the 3D parent would flatten the back of the board. */
+  body.joining #planes .circuitBoard:nth-child(8) .lessonFace{opacity:var(--card-out)}
+  body.joining #planes .circuitBoard:last-child > *,
+  body.joining #planes .circuitBoard:last-child:before,
+  body.joining #planes .circuitBoard:last-child:after{opacity:var(--base-out)}
+  @media(max-width:1050px),(max-height:660px){
+    #tourText p{font-size:clamp(15px,2.45svh,17px);line-height:1.4;max-width:39vw}
+    #atlas #tourCopy h1,#atlas #tourCopy h2{margin-block:2.3svh}
+    #tourActions{gap:14px;margin-top:2.8svh}
+    #tourActions :is(button,a){font-size:14px}
+  }
+  /* Switch just the two pages. Keep the header and chapter rail stationary. */
+  html[data-glide]::view-transition-old(root),html[data-glide]::view-transition-new(root){
+    animation-duration:480ms;animation-timing-function:cubic-bezier(.3,0,.22,1)
+  }
+  html[data-glide]::view-transition-old(root){animation-name:page-leave}
+  html[data-glide]::view-transition-new(root){animation-name:page-arrive}
+  html[data-glide=up]::view-transition-old(root){animation-name:page-leave-up}
+  html[data-glide=up]::view-transition-new(root){animation-name:page-arrive-up}
+  @keyframes page-leave{60%,to{opacity:0;transform:translateY(-4vh)}}
+  @keyframes page-arrive{from,12%{opacity:0;transform:translateY(5vh)}}
+  @keyframes page-leave-up{60%,to{opacity:0;transform:translateY(4vh)}}
+  @keyframes page-arrive-up{from,12%{opacity:0;transform:translateY(-5vh)}}
+}
