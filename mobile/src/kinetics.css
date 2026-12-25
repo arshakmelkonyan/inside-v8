@@ -1,0 +1,75 @@
+/* Glowing sweep behind the stack. The printed minute marks stay legible. */
+#dial{width:calc(var(--size) * 1.33);aspect-ratio:1;position:absolute;color:var(--accent);pointer-events:none}
+#dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.engraving,.scaleFace{stroke:currentColor;fill:none}
+.engraving .minuteMark{opacity:.52;stroke-width:1.05}
+.engraving .hourMark{opacity:.93;stroke-width:1.65}
+.fineCircle{opacity:.26;stroke-width:.85}
+.register{opacity:.62;stroke-width:1.4}
+.orbit{animation:revolve 14s linear infinite;transform:rotate(24deg)}
+@keyframes revolve{to{transform:rotate(384deg)}}
+#bearing{position:absolute;inset:0;transform-style:preserve-3d}
+#chip{animation:balance 9.6s ease-in-out infinite}
+@keyframes balance{
+ 0%,100%{transform:translate(-50%,-50%) rotateX(54deg) rotateZ(-32deg)}
+ 38%{transform:translate(-50%,-50%) rotateX(50deg) rotateZ(-27deg)}
+ 74%{transform:translate(-50%,-50%) rotateX(56deg) rotateZ(-35deg)}
+}
+#bench:before{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--signal) 19%,transparent),transparent 97%)}
+.board.live:after{content:'';position:absolute;inset:28.5%;border-radius:3%;overflow:hidden;background:linear-gradient(116deg,transparent 34%,#fff3 43%,#fff6 47%,#fff1 52%,transparent 63%);background-size:360% 100%;animation:glint 6.5s ease-in-out infinite;pointer-events:none}
+@keyframes glint{0%,15%{background-position:100% 0}48%,100%{background-position:0 0}}
+#marks i{transition:width .5s var(--ease),background-color .32s,opacity .3s}
+#prev,#next,#chosen,#intro h1 span,#dial,#intro .eyeline{transition:color .42s,border-color .32s}
+#start{transition:background-color .42s,scale .24s var(--ease)}
+#start .icon{animation:readAhead 4.6s 1.1s ease-in-out infinite}
+@keyframes readAhead{0%,12%,100%{transform:translateX(0)}6%{transform:translateX(5px)}}
+#bench.rest .board:after{animation-play-state:paused}
+#cover:has(.rest) #start .icon{animation-play-state:paused}
+
+/* The case, scale and hands are separate so the printed numbers never spin. */
+.opener{display:grid;grid-template-columns:minmax(0,1fr) clamp(92px,28vw,155px);column-gap:10px;align-items:center;padding:clamp(28px,4.9svh,52px) 0 29px}
+.opener .eyeline{grid-column:1/-1;margin-bottom:12px}
+.opener h2{grid-row:2;grid-column:1;font-size:clamp(34px,10.1vw,60px);margin:0;line-height:1.05}
+.opener p{grid-row:3;grid-column:1/-1;margin-top:18px}
+:lang(hy) .opener h2{font-size:clamp(28px,7.85vw,46px);line-height:1.18;overflow-wrap:normal}
+.watch{grid-column:2;grid-row:2;position:relative;width:106%;margin-left:-3%;aspect-ratio:1;color:var(--accent);--face:#20262b;--faceHigh:#343b40;--faceLow:#101416;isolation:isolate}
+.day .watch{--face:#f7f1e5;--faceHigh:#fffaf0;--faceLow:#e2dfd7}
+.watch:before{content:'';position:absolute;inset:-21%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 17%,transparent),transparent);z-index:-1}
+.watch svg{display:block;width:100%;height:100%}
+.watch .engraving{stroke:var(--paper)}
+.watch .engraving .hourMark{stroke:var(--accent);stroke-width:2.3}
+.watch text{font:650 15px var(--sans);fill:var(--paper);text-anchor:middle}
+.watch .engraved{font:10px var(--mono);letter-spacing:.04em;fill:var(--accent)}
+.pivot,.hand{transform-box:view-box;transform-origin:0 0}
+.still .watch .seconds{display:none}
+.opener:before{background:radial-gradient(ellipse at 87% 24%,color-mix(in srgb,var(--signal) 13%,transparent),transparent 63%)}
+@media(max-height:490px) and (orientation:landscape){
+ .opener{grid-template-columns:1fr 94px;padding-top:24px}
+ .opener h2{font-size:40px}
+ .opener .eyeline{margin-bottom:6px}
+}
+@media(max-width:360px){
+ .opener{column-gap:6px;grid-template-columns:minmax(0,1fr) 88px}
+ .opener h2{font-size:33px}
+ :lang(hy) .opener h2{font-size:26px}
+}
+/* Keep the arrow in the DOM when its direction changes. */
+#forward{position:relative;isolation:isolate;transition:background-color .36s,scale .25s var(--ease)}
+#tools{padding-right:max(16px,env(safe-area-inset-right));padding-block:10px max(10px,env(safe-area-inset-bottom))}
+#forward .gauge,#forward .echo{position:absolute;width:54px;height:54px;top:-5px;left:-5px;pointer-events:none;border-radius:50%}
+.gauge{fill:none;transform:rotate(-90deg);stroke-width:1.7;stroke-linecap:round}
+.gauge circle:first-child{stroke:var(--edge)}
+.gauge circle:last-child{stroke:var(--accent)}
+#forward .echo{border:1.4px solid var(--accent);opacity:0}
+.rotateArrow,.travel{display:grid;place-items:center}
+.rotateArrow{transition:transform .6s cubic-bezier(.24,.81,.21,1.15)}
+.up .rotateArrow{transform:rotate(-180deg)}
+.travel .icon{width:22px;height:22px;animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{0%,18%,100%{transform:translateY(0)}8%{transform:translateY(3px)}}
+:root:has(dialog[open]) .travel .icon{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ .board.live:after{display:none}
+ .orbit{transform:rotate(26deg)}
+}
+
+#chapters{overflow-x:clip}

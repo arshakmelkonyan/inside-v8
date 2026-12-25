@@ -6,7 +6,7 @@
 
 An interactive, bilingual visual guide to how V8 runs JavaScript.
 
-**[Explore the live website](https://inside-v8.vercel.app/)** · [Run locally](#run-locally) · [What you will learn](#what-you-will-learn)
+**[Explore the live website](https://inside-v8.vercel.app/)** · [Mobile edition](https://inside-v8.vercel.app/mobile/) · [Run locally](#run-locally) · [What you will learn](#what-you-will-learn)
 
 `HTML` · `CSS` · `JavaScript` · `Python` · `English / Հայերեն`
 
@@ -19,6 +19,8 @@ An interactive, bilingual visual guide to how V8 runs JavaScript.
 V8 is the JavaScript engine used by Chrome and Node.js. Inside V8 turns its internal concepts into an illustrated, interactive course. A single photo-filter example connects the lessons: follow an instruction from a click in the browser all the way to the processed pixel.
 
 The project is built for curious beginners as well as readers who want to go deeper. The engine diagrams are teaching models, not a live trace of V8 internals.
+
+The main link automatically opens the dedicated mobile reader on phone-sized screens. The mobile edition has seven chapters, touch-friendly illustrations and short checks; the full JavaScript playground remains in the desktop edition.
 
 ## What you will learn
 
@@ -59,7 +61,7 @@ Open `index.html` in your browser. To regenerate it after editing the source, us
 python3 build.py
 ```
 
-The build uses only local files and Python's standard library. The generated `index.html` is the entry point for the website and can also be opened offline.
+The build uses only local files and Python's standard library. The build generates `index.html` (desktop) and `mobile/index.html` (mobile). Both can also be opened offline; for a direct mobile preview, open `mobile/index.html`.
 
 ## Repository structure
 
@@ -70,6 +72,7 @@ inside-v8/
 ├── book/               # Course, diagrams, reader, playground and fonts
 ├── flip/               # Interactive chip-stack introduction and motion
 ├── language/           # English/Armenian translations and typography
+├── mobile/             # Dedicated mobile reader, source, fonts and build
 └── docs/screenshots/   # Screenshots of the current version
 ```
 

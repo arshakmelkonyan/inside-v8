@@ -73,4 +73,9 @@ page = page.replace('<section id="cover">', '<section id="cover">' + (here / "to
 page = page.replace('</script></body>', '\n' + (here / "tour.js").read_text().replace("/* reverse faces */", (here / "plates.js").read_text()) + '\n</script></body>')
 page = page.replace("</style>", style + "\n</style>")
 page = page.replace("</script></body>", (language / "switch.js").read_text() + "\n</script></body>")
+# Route phone-sized browsers to the dedicated mobile edition.
+route_marker = '<meta name="theme-color" content="#101112">'
+assert page.count(route_marker) == 1
+page = page.replace(route_marker, route_marker + '\n<script>if(location.protocol!=="file:"&&matchMedia("(max-width: 767px)").matches&&!new URLSearchParams(location.search).has("desktop")){location.replace("/mobile/"+location.search+location.hash)}</script>', 1)
 (root / "index.html").write_text(page)
+runpy.run_path(str(root / "mobile" / "build.py"))

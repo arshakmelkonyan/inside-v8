@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101213">
+<title>Inside V8 · JavaScript in motion</title>
+<meta name="description" content="An interactive field guide to JavaScript in V8. Follow a click from your browser to the last pixel in seven illustrated chapters.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='40' height='40' rx='9' fill='%23101213'/%3E%3Cpath d='M13 9H35L32 15H10ZM9 18H31L28 24H6ZM5 27H27L24 33H2Z' fill='%23ff915e'/%3E%3C/svg%3E">
+<style>/* theme */</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="#home" aria-label="Inside V8"><i></i>INSIDE / V8</a>
+    <button id="lang" lang="hy">ՀԱՅ</button>
+    <button id="theme"></button>
+    <button id="menu" class="pill" aria-controls="contents" aria-expanded="false"></button>
+  </nav>
+  <div id="meter"></div>
+</header>
+<main>
+<section id="home">
+  <div id="cover">
+    <div id="intro">
+      <div class="eyeline"></div>
+      <h1></h1>
+      <p></p>
+    </div>
+    <div id="bench">
+      <div id="dial" aria-hidden="true"></div>
+      <div id="perspective" aria-hidden="true"><div id="bearing"><div id="chip"></div></div></div>
+      <button id="touchChip"></button>
+    </div>
+    <div id="selection">
+      <div class="picker">
+        <button id="prev" class="circle"></button>
+        <button id="chosen" aria-live="polite" aria-atomic="true"></button>
+        <button id="next" class="circle"></button>
+      </div>
+      <div id="marks" aria-hidden="true"></div>
+      <a class="primary" id="start"></a>
+    </div>
+  </div>
+  <div id="index" class="measure">
+    <div class="eyeline"></div>
+    <h2></h2>
+    <div class="directory"></div>
+    <button class="glossaryLink"></button>
+  </div>
+</section>
+<div id="chapters" class="measure"></div>
+</main>
+<nav id="tools" hidden>
+  <button id="glossary"></button>
+  <button id="deep"></button>
+  <button id="forward" class="circle"></button>
+</nav>
+<dialog id="contents" aria-labelledby="tocTitle">
+  <div class="panel">
+    <div class="sheetHead"><h2 id="tocTitle"></h2><button class="close circle"></button></div>
+    <div class="directory"></div>
+    <button class="glossaryLink"></button>
+    <a class="homeLink" href="#home"></a>
+  </div>
+</dialog>
+<dialog id="dictionary" aria-labelledby="dictTitle">
+  <div class="panel">
+    <div class="sheetHead"><h2 id="dictTitle"></h2><button class="close circle"></button></div>
+    <div class="search"><input type="search" id="search" autocomplete="off" spellcheck="false"><output id="count"></output></div>
+    <div id="terms"></div>
+  </div>
+</dialog>
+<dialog id="zoom" aria-labelledby="diagramTitle">
+  <div class="panel">
+    <div class="sheetHead"><h2 id="diagramTitle"></h2><button class="close circle"></button></div>
+    <p id="panHint"></p><div id="zoomBody"></div>
+    <button id="magnify" class="pill" aria-pressed="false"></button>
+  </div>
+</dialog>
+<script>
+'use strict';
+/* reader */
+</script>
+</body>
+</html>
