@@ -35,7 +35,7 @@
  }
  const enTitle=document.title;
  on(arm=>{
-   document.title=localText(enTitle,'V8 շարժիչի ներսը');
+   document.title=localText(enTitle,'Inside V8 · V8 շարժիչի ներսը');
    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.lang===root.lang)));
    locationLabel.textContent=document.body.classList.contains('coding')?'08 / Playground':
      previousChapter>=0?pad(previousChapter+1)+' / '+localText(names,hy.names)[previousChapter]:localText('Introduction','Ներածություն');

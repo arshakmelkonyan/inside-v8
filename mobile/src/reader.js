@@ -88,7 +88,7 @@ function directory(){
  all('.directory').forEach(d=>d.innerHTML=html);
 }
 function pageTitle(){
- document.title=(active<0?'':chapterName(active)+' · ')+localText('Inside V8','V8 շարժիչի ներսը');
+ document.title='Inside V8 · '+(active<0?localText('Explore the JavaScript Engine','V8 շարժիչի ներսը'):chapterName(active));
 }
 courseLanguage.onChange(arm=>{
  pageTitle();directory();
