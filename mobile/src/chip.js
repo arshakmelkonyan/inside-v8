@@ -51,7 +51,8 @@ const boards=story.map((s,i)=>{
  $('#chip').append(el);
  return el;
 });
-const level=t=>'translateZ(calc(var(--size) * '+((3-t)*.047+(t===0?.037:0))+'))';
+// Project each board independently. WebKit can flatten a shared 3D parent.
+const level=t=>'rotateX(54deg) rotateZ(-32deg) translateZ(calc(var(--size) * '+((3-t)*.047+(t===0?.037:0))+'))';
 function showStack(index=selected,direction=0){
  // Read any in-flight poses before changing the stack. A quick second tap
  // carries on from the current position instead of skipping to the last frame.
@@ -66,6 +67,7 @@ function showStack(index=selected,direction=0){
  for(const [i,el] of boards.entries()){
    const slot=(i-selected+7)%7,from=(i-old+7)%7;
    el.getAnimations().forEach(a=>a.cancel());
+   el.style.zIndex=String(7-slot);
    el.style.transform=level(slot);el.classList.toggle('live',slot===0);
    if(!direction)continue;
    const flip=from===0&&slot===6||from===6&&slot===0;
@@ -78,9 +80,10 @@ function showStack(index=selected,direction=0){
        {transform:level(6),opacity:1}
      ];
      if(direction<0){arc.reverse();arc.forEach(key=>{if(key.offset!=null)key.offset=1-key.offset})}
-     if(poses)arc[0]=poses[i];
-     bookMotion.animate(el,arc,690,0,'cubic-bezier(.27,.6,.26,1)');
-    }else bookMotion.animate(el,[poses?poses[i]:{transform:level(from),opacity:1},{transform:level(slot),opacity:1}],580);
+     arc.forEach((key,j)=>key.zIndex=String(direction>0?(j<3?8:1):(j<2?1:8)));
+     if(poses)arc[0]={...poses[i],zIndex:arc[0].zIndex};
+     bookMotion.animate(el,arc,1040,0,'cubic-bezier(.34,.36,.26,1)');
+    }else bookMotion.animate(el,[poses?poses[i]:{transform:level(from),opacity:1},{transform:level(slot),opacity:1}],830,0,'cubic-bezier(.26,.54,.28,1)');
  }
  $('#chosen').innerHTML='<small>'+localText('Chapter ','Գլուխ ')+pad(selected+1)+' / 07</small><b>'+title+'</b>';
  $('#start').href='#chapter'+(selected+1);
@@ -89,23 +92,23 @@ function showStack(index=selected,direction=0){
  all('#marks i').forEach((mark,i)=>mark.classList.toggle('on',i===selected));
  $('#touchChip').setAttribute('aria-label',localText('Next chapter. Swipe the stack to explore.','Հաջորդ գլուխ։ Սահեցրու շերտերը։'));
  $('#chosen').setAttribute('aria-label',localText('Read ','Կարդալ՝ ')+title);
- if(direction)bookMotion.animate($('#chosen'),[{opacity:.2,transform:'translateX('+direction*14+'px)'},{opacity:1,transform:'none'}],320);
+ if(direction)bookMotion.animate($('#chosen'),[{opacity:.2,transform:'translateX('+direction*14+'px)'},{opacity:1,transform:'none'}],510);
 }
 const bearing=$('#bearing');
 function welcomeStack(){
- const ease='cubic-bezier(.19,.76,.24,1)';
+ const ease='cubic-bezier(.24,.55,.25,1)';
  const opening=[$('#intro .eyeline'),$('#intro h1'),$('#intro p'),$('#selection')];
  for(const el of [...opening,bearing,$('#dial')])el.getAnimations().forEach(a=>a.cancel());
  opening.forEach((el,i)=>bookMotion.animate(el,[
   {opacity:.08,transform:'translateY('+(9+3*i)+'px)'},
   {opacity:1,transform:'translateY(0)'}
- ],580+i*65,i*75,ease));
- bookMotion.animate($('#dial'),[{transform:'scale(.74) rotate(-48deg)',opacity:.06},{transform:'scale(1) rotate(0deg)',opacity:1}],1240,0,ease);
+ ],760+i*85,i*100,ease));
+ bookMotion.animate($('#dial'),[{transform:'scale(.74) rotate(-48deg)',opacity:.06},{transform:'scale(1) rotate(0deg)',opacity:1}],1780,0,ease);
  bookMotion.animate(bearing,[
   {transform:'rotateX(19deg) rotateY(-10deg) rotateZ(-9deg) scale(.82)'},
   {transform:'rotateX(-3deg) rotateY(1.4deg) rotateZ(1deg) scale(1.014)',offset:.68},
   {transform:'rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)'}
- ],1450,0,'cubic-bezier(.23,.61,.29,1)');
+ ],2050,0,'cubic-bezier(.27,.48,.28,1)');
  boards.forEach((el,i)=>{
    const slot=(i-selected+7)%7;
    const depth=3-slot;
@@ -113,7 +116,7 @@ function welcomeStack(){
     {opacity:.18,transform:level(slot)+' translate3d(8%,-8%,calc(var(--size) * '+depth*.067+')) rotateZ('+(depth*3)+'deg)'},
     {opacity:1,offset:.45},
     {opacity:1,transform:level(slot)+' translate3d(0,0,0) rotateZ(0deg)'}
-   ],960,36*(6-slot),ease);
+   ],1440,58*(6-slot),ease);
  });
 }
 function turn(dir){
@@ -123,8 +126,8 @@ function turn(dir){
  bookMotion.animate(arrow,[
   {transform:'translateX(0)'},{transform:'translateX('+dir*7+'px)',opacity:0,offset:.35},
   {transform:'translateX('+dir*-7+'px)',opacity:0,offset:.36},{transform:'translateX(0)',opacity:1}
- ],405);
- bookMotion.animate($('#dial .scaleFace'),[{transform:'rotate('+dir*-30+'deg)'},{transform:'rotate(0deg)'}],820);
+ ],525);
+ bookMotion.animate($('#dial .scaleFace'),[{transform:'rotate('+dir*-30+'deg)'},{transform:'rotate(0deg)'}],1120);
 }
 $('#prev').onclick=()=>turn(-1);
 $('#next').onclick=()=>turn(1);
@@ -133,6 +136,7 @@ const surface=$('#touchChip');
 let touch=null,lastDrag=-Infinity;
 surface.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return;
+ lastDrag=-Infinity;
  touch={x:e.clientX,y:e.clientY,tilt:0};
  surface.setPointerCapture(e.pointerId);
 };
@@ -156,11 +160,11 @@ surface.onpointercancel=centerStack;
 surface.onpointerup=e=>{
  if(!touch||!e.isPrimary)return;
  const x=e.clientX-touch.x,y=e.clientY-touch.y;centerStack();
- if(Math.abs(x)>28&&Math.abs(x)>Math.abs(y)*1.1){
+ if(Math.abs(x)>Math.max(36,Math.min(54,innerWidth*.11))&&Math.abs(x)>Math.abs(y)*1.2){
    lastDrag=performance.now();turn(x<0?1:-1);
- }
+ }else if(Math.hypot(x,y)>9)lastDrag=performance.now();
 };
-surface.onclick=e=>{if(!e.detail||performance.now()-lastDrag>400)turn(1)};
+surface.onclick=e=>{if(performance.now()-lastDrag>400)turn(1)};
 new IntersectionObserver(([entry])=>{
  entry.target.classList.toggle('rest',!entry.isIntersecting);
 }).observe($('#bench'));

@@ -7,11 +7,18 @@
 #intro p{font-size:clamp(16px,4.45vw,20px);line-height:1.36;margin:0 auto;max-width:23em;color:var(--muted);text-wrap:balance}
 :lang(hy) #intro h1{font-size:clamp(42px,min(13.6vw,7.6svh),80px);letter-spacing:-.048em;line-height:1.11}
 :lang(hy) #intro p{font-size:clamp(14px,3.85vw,18px);line-height:1.53}
-#bench{--size:min(61vw,31.7svh,320px);position:relative;isolation:isolate;width:100%;min-height:calc(var(--size) * 1.23);flex:1;display:grid;place-items:center}
-#bench:before,#bench:after{position:absolute;content:"";inset:-12% -15%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--signal) 14%,transparent),transparent 99%)}
+#bench{--ideal:min(61vw,31.7svh,320px);position:relative;isolation:isolate;width:100%;min-height:calc(var(--ideal) * 1.33 + 32px);flex:1 1 0px;display:grid;place-items:center}
+/* Fit the full dial in the space left between the copy and the picker.
+   Keep a minimum stage on very short phones, allowing natural page scroll. */
+#dial,#perspective{--size:var(--ideal)}
+@supports (height:1cqh){
+ #bench{container-type:size;min-height:calc(var(--ideal) * .99 + 14px)}
+ #dial,#perspective{--size:min(var(--ideal),calc((100cqh - 32px) / 1.33),67cqw)}
+}
+#bench:before,#bench:after{position:absolute;content:"";inset:0 -15%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--signal) 14%,transparent),transparent 99%)}
 #bench:after{background-image:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px);background-size:29px 29px;mask-image:radial-gradient(ellipse closest-side,#000,transparent);opacity:.58}
-#perspective{position:absolute;inset:0;perspective:1050px;animation:breathe 6.8s ease-in-out infinite}
-#chip{position:absolute;transform-style:preserve-3d;left:50%;top:49%;width:var(--size);height:var(--size);transform:translate(-50%,-50%) rotateX(54deg) rotateZ(-32deg)}
+#perspective{position:absolute;inset:0;perspective:1050px;animation:breathe 9s ease-in-out infinite}
+#chip{position:absolute;transform-style:preserve-3d;left:50%;top:49%;width:var(--size);height:var(--size);transform:translate(-50%,-50%)}
 .board{position:absolute;inset:0;backface-visibility:hidden;border-radius:5%;box-shadow:-2px 3px 0 #131e25,-3px 5px 0 color-mix(in srgb,var(--tint) 80%,#0c1218),-6px 10px 13px #02050796;container-type:inline-size}
 .board img,.traces{position:absolute;inset:0;display:block;width:100%;height:100%}
 .stamp{position:absolute;inset:29%;display:flex;flex-direction:column;justify-content:center;align-items:center;transform:rotate(32deg);color:#142029;line-height:.98;font-family:var(--sans)}
@@ -21,8 +28,8 @@
 .stamp small{font:800 3.7cqw/1.3 var(--sans);letter-spacing:.06em}
 .traces{display:none;stroke:#fff9d1;fill:none;stroke-linecap:round;stroke-width:3;stroke-dasharray:10 155}
 .live .traces{display:block}
-.live .traces path{animation:light 2.5s linear infinite}
-.live .traces path+path{animation-delay:-1.25s}
+.live .traces path{animation:light 3.7s linear infinite}
+.live .traces path+path{animation-delay:-1.85s}
 #bench.rest *{animation-play-state:paused!important}
 @keyframes light{to{stroke-dashoffset:-165}}
 @keyframes breathe{50%{transform:translateY(-7px)}}
@@ -37,14 +44,14 @@
 #marks .on{background:var(--accent);opacity:1;width:21px}
 @media(max-height:730px) and (orientation:portrait){
  #cover{padding-top:17px;padding-bottom:max(15px,env(safe-area-inset-bottom))}
- #bench{--size:min(58vw,30svh)}
+ #bench{--ideal:min(58vw,30svh)}
  #intro h1{font-size:min(16vw,8.65svh);margin:12px auto}
  #intro p{font-size:16px}
  #marks{padding:10px 0 16px}
 }
-@media(min-aspect-ratio: 6/5) and (min-width:590px){
+@media(min-aspect-ratio: 6/5) and (min-width:540px){
  #cover{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:26px 5vw;align-content:center;justify-items:center;width:min(100%,1100px);margin:auto;padding:35px 4vw}
- #bench{grid-area:1/2/3/3;--size:min(30vw,58svh,340px);height:100%}
+ #bench{grid-area:1/2/3/3;--ideal:min(30vw,58svh,340px);height:100%}
  #intro h1{font-size:min(8vw,90px)}
  :lang(hy) #intro h1{font-size:min(6.2vw,69px)}
  #intro p{font-size:clamp(16px,2vw,21px)}
@@ -52,21 +59,21 @@
 }
 
 @media(max-height:700px) and (orientation:portrait){
- #bench{--size:min(55vw,28.5svh)}
+ #bench{--ideal:min(55vw,28.5svh)}
  #intro h1{margin:10px auto}
  #intro p{font-size:15.5px}
  :lang(hy) #intro p{font-size:14px;line-height:1.4}
  #marks{padding:9px 0 13px}
 }
 @media(max-height:620px) and (orientation:portrait){
- #cover{padding-top:10px;padding-bottom:10px}
+ #cover{padding-top:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
  #intro .eyeline{display:none}
  #intro h1{margin:4px auto 8px;font-size:8.2svh}
- #bench{--size:min(54vw,27svh)}
+ #bench{--ideal:min(54vw,27svh)}
  #marks{padding:7px 0 10px}
 }
 @media(max-height:490px) and (orientation:landscape){
- #cover{padding:12px 4vw;gap:10px 4vw}
+ #cover{padding:12px max(4vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));gap:10px 4vw}
  #intro .eyeline{display:none}
  #intro h1,:lang(hy) #intro h1{font-size:min(5.7vw,11svh);margin:4px auto 10px}
  #intro h1 br{display:none}
@@ -74,5 +81,20 @@
  #intro p,:lang(hy) #intro p{font-size:15px;line-height:1.3}
  #marks{padding:9px 0 13px}
  #start{min-height:46px}
- #bench{--size:min(29vw,55svh)}
+ #bench{--ideal:min(29vw,55svh)}
+}
+
+@media (max-height:500px) and (orientation:portrait){
+ #intro p,:lang(hy) #intro p{font-size:14px;line-height:1.23}
+ #cover{padding-top:6px}
+ #intro h1,:lang(hy) #intro h1{font-size:7.4svh}
+}
+@media (orientation:landscape) and (max-height:396px){
+ #intro h1,:lang(hy) #intro h1{font-size:min(4.6vw,9.6svh);margin:0 0 6px}
+ #intro p,:lang(hy) #intro p{font-size:14px;line-height:1.28}
+ #selection{width:100%}
+ #cover{row-gap:8px}
+ #chosen b{font-size:18px}
+ #chosen small{font-size:10px}
+ #marks{padding:7px 0 9px}
 }

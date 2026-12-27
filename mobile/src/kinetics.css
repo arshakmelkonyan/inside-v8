@@ -6,21 +6,21 @@
 .engraving .hourMark{opacity:.93;stroke-width:1.65}
 .fineCircle{opacity:.26;stroke-width:.85}
 .register{opacity:.62;stroke-width:1.4}
-.orbit{animation:revolve 14s linear infinite;transform:rotate(24deg)}
+.orbit{animation:revolve 23s linear infinite;transform:rotate(24deg)}
 @keyframes revolve{to{transform:rotate(384deg)}}
 #bearing{position:absolute;inset:0;transform-style:preserve-3d}
-#chip{animation:balance 9.6s ease-in-out infinite}
+#chip{animation:balance 13.8s ease-in-out infinite}
 @keyframes balance{
- 0%,100%{transform:translate(-50%,-50%) rotateX(54deg) rotateZ(-32deg)}
- 38%{transform:translate(-50%,-50%) rotateX(50deg) rotateZ(-27deg)}
- 74%{transform:translate(-50%,-50%) rotateX(56deg) rotateZ(-35deg)}
+ 0%,100%{transform:translate(-50%,-50%) rotateX(54deg) rotateZ(0deg) rotateX(-54deg)}
+ 38%{transform:translate(-50%,-50%) rotateX(50deg) rotateZ(5deg) rotateX(-54deg)}
+ 74%{transform:translate(-50%,-50%) rotateX(56deg) rotateZ(-3deg) rotateX(-54deg)}
 }
 #bench:before{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--signal) 19%,transparent),transparent 97%)}
-.board.live:after{content:'';position:absolute;inset:28.5%;border-radius:3%;overflow:hidden;background:linear-gradient(116deg,transparent 34%,#fff3 43%,#fff6 47%,#fff1 52%,transparent 63%);background-size:360% 100%;animation:glint 6.5s ease-in-out infinite;pointer-events:none}
+.board.live:after{content:'';position:absolute;inset:28.5%;border-radius:3%;overflow:hidden;background:linear-gradient(116deg,transparent 34%,#fff3 43%,#fff6 47%,#fff1 52%,transparent 63%);background-size:360% 100%;animation:glint 9.5s ease-in-out infinite;pointer-events:none}
 @keyframes glint{0%,15%{background-position:100% 0}48%,100%{background-position:0 0}}
-#marks i{transition:width .5s var(--ease),background-color .32s,opacity .3s}
-#prev,#next,#chosen,#intro h1 span,#dial,#intro .eyeline{transition:color .42s,border-color .32s}
-#start{transition:background-color .42s,scale .24s var(--ease)}
+#marks i{transition:width .72s var(--ease),background-color .55s,opacity .48s}
+#prev,#next,#chosen,#intro h1 span,#dial,#intro .eyeline{transition:color .62s,border-color .5s}
+#start{transition:background-color .62s,scale .24s var(--ease)}
 #start .icon{animation:readAhead 4.6s 1.1s ease-in-out infinite}
 @keyframes readAhead{0%,12%,100%{transform:translateX(0)}6%{transform:translateX(5px)}}
 #bench.rest .board:after{animation-play-state:paused}
@@ -73,3 +73,24 @@
 }
 
 #chapters{overflow-x:clip}
+
+/* iOS reserves edge taps to bring back collapsed browser controls. Use the
+   extra viewport space only while those controls are tucked away. */
+@supports (-webkit-touch-callout:none) and (height:100dvh){
+ @media (display-mode:browser) and (pointer:coarse){
+  :root{
+   --browser-room:clamp(0px,calc(100dvh - 100svh),48px);
+   --tap-top:max(0px,calc(var(--browser-room) - env(safe-area-inset-top) - 6px));
+   --tap-bottom:max(10px,env(safe-area-inset-bottom),var(--browser-room));
+  }
+  header{top:var(--tap-top)}
+  header:before{content:"";position:absolute;bottom:100%;height:var(--tap-top);left:0;right:0;background:var(--bg);pointer-events:none}
+  #tools{padding-bottom:var(--tap-bottom)}
+  #chapters article{padding-bottom:calc(102px + max(env(safe-area-inset-bottom),var(--browser-room)))}
+  @media(max-height:490px) and (orientation:landscape){
+   header{top:auto}
+   header:before{display:none}
+   #chapters article{padding-bottom:10px}
+  }
+ }
+}

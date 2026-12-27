@@ -6,7 +6,7 @@
 
 An interactive, bilingual visual guide to how V8 runs JavaScript.
 
-**[Explore the live website](https://inside-v8.vercel.app/)** · [Mobile edition](https://inside-v8.vercel.app/mobile/) · [Run locally](#run-locally) · [What you will learn](#what-you-will-learn)
+**[Explore the live website](https://inside-v8.vercel.app/)** · [Mobile edition](https://inside-v8.vercel.app/?mobile) · [Run locally](#run-locally) · [What you will learn](#what-you-will-learn)
 
 `HTML` · `CSS` · `JavaScript` · `Python` · `English / Հայերեն`
 
@@ -20,7 +20,7 @@ V8 is the JavaScript engine used by Chrome and Node.js. Inside V8 turns its inte
 
 The project is built for curious beginners as well as readers who want to go deeper. The engine diagrams are teaching models, not a live trace of V8 internals.
 
-The main link automatically opens the dedicated mobile reader on phone-sized screens. The mobile edition has seven chapters, touch-friendly illustrations and short checks; the full JavaScript playground remains in the desktop edition.
+The same link opens the mobile reader on phones and tablets and the desktop reader on computers. Rotating a phone or resizing a window keeps the current edition. Use `?mobile` or `?desktop` to preview an edition explicitly. The mobile edition has seven chapters, touch-friendly illustrations and short checks; the full JavaScript playground remains in the desktop edition.
 
 ## What you will learn
 
